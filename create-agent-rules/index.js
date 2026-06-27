@@ -1,0 +1,76 @@
+#!/usr/bin/env node
+
+const fs = require('fs');
+const path = require('path');
+
+const cwd = process.cwd();
+const templateDir = path.join(__dirname, 'template');
+
+let created = 0;
+let appended = 0;
+let overwritten = 0;
+
+// ─── 1. AGENTS.md — append nếu đã tồn tại ──────────────────────────────────
+
+const srcAgents = path.join(templateDir, 'AGENTS.md');
+const destAgents = path.join(cwd, 'AGENTS.md');
+
+const MARKER = '<!-- @agent-rules:installed -->';
+
+if (fs.existsSync(destAgents)) {
+  const existing = fs.readFileSync(destAgents, 'utf8');
+
+  // Đã từng append rồi → skip
+  if (existing.includes(MARKER)) {
+    console.log('• AGENTS.md — already installed (skipped)');
+  } else {
+    const incoming = fs.readFileSync(srcAgents, 'utf8');
+    const separator =
+      '\n\n---\n\n' +
+      '## Appended by create-agent-rules — ' +
+      new Date().toISOString() +
+      '\n';
+    fs.appendFileSync(destAgents, separator + MARKER + '\n\n' + incoming);
+    appended++;
+    console.log('✓ AGENTS.md — appended (existing file preserved)');
+  }
+} else {
+  fs.copyFileSync(srcAgents, destAgents);
+  created++;
+  console.log('✓ AGENTS.md — created');
+}
+
+// ─── 2. .agent_rules/ — ghi đè file trùng tên ─────────────────────────────
+
+const srcRules = path.join(templateDir, '.agent_rules');
+const destRules = path.join(cwd, '.agent_rules');
+
+fs.mkdirSync(destRules, { recursive: true });
+
+const ruleFiles = fs.readdirSync(srcRules);
+for (const file of ruleFiles) {
+  const src = path.join(srcRules, file);
+  const dest = path.join(destRules, file);
+
+  if (fs.statSync(src).isFile()) {
+    const existed = fs.existsSync(dest);
+    fs.copyFileSync(src, dest);
+    if (existed) {
+      overwritten++;
+    } else {
+      created++;
+    }
+  }
+}
+
+console.log('✓ .agent_rules/ — ' + ruleFiles.length + ' files installed');
+
+// ─── 3. Tổng kết ──────────────────────────────────────────────────────────
+
+console.log('');
+console.log('create-agent-rules done!');
+if (appended > 0) console.log('  AGENTS.md: appended');
+if (created > 0) console.log('  Files created: ' + created);
+if (overwritten > 0) console.log('  Files overwritten: ' + overwritten);
+console.log('');
+console.log('Next: đọc AGENTS.md để biết cách dùng bộ rule.');

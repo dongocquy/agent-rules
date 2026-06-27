@@ -1,0 +1,32 @@
+{
+  "name": "@dongocquy/create-agent-rules",
+  "version": "1.0.0",
+  "description": "Install agent-rules (Superpowers + BASE_RULES + guides) into any project with one command",
+  "bin": "./index.js",
+  "files": [
+    "index.js",
+    "template/"
+  ],
+  "keywords": [
+    "agent",
+    "rules",
+    "superpowers",
+    "claude",
+    "cursor",
+    "ai",
+    "coding-standards",
+    "llm-wiki",
+    "base-rules"
+  ],
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dongocquy/agent-rules"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
