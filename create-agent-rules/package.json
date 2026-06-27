@@ -1,11 +1,12 @@
 {
   "name": "@dongocquy/create-agent-rules",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Install agent-rules (Superpowers + BASE_RULES + guides) into any project with one command",
   "bin": "./index.js",
   "files": [
     "index.js",
-    "template/"
+    "template/",
+    "README.md"
   ],
   "keywords": [
     "agent",
