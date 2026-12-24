@@ -1,0 +1,14 @@
+{
+  "name": "agent-rules-dev",
+  "private": true,
+  "description": "Dev tooling: property tests for the installer and the shipped template",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "fast-check": "5.0.1"
+  }
+}

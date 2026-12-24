@@ -16,12 +16,14 @@ const srcAgents = path.join(templateDir, 'AGENTS.md');
 const destAgents = path.join(cwd, 'AGENTS.md');
 
 const MARKER = '<!-- @agent-rules:installed -->';
+// Bản 1.0.2 cài vào dự án trống không ghi marker: nhận diện bằng tiêu đề.
+const LEGACY_HEADING = '# AGENTS.md — Entry point (agent-rules)';
 
 if (fs.existsSync(destAgents)) {
   const existing = fs.readFileSync(destAgents, 'utf8');
 
   // Đã từng append rồi → skip
-  if (existing.includes(MARKER)) {
+  if (existing.includes(MARKER) || existing.includes(LEGACY_HEADING)) {
     console.log('• AGENTS.md — already installed (skipped)');
   } else {
     const incoming = fs.readFileSync(srcAgents, 'utf8');
@@ -35,7 +37,7 @@ if (fs.existsSync(destAgents)) {
     console.log('✓ AGENTS.md — appended (existing file preserved)');
   }
 } else {
-  fs.copyFileSync(srcAgents, destAgents);
+  fs.writeFileSync(destAgents, MARKER + '\n\n' + fs.readFileSync(srcAgents, 'utf8'));
   created++;
   console.log('✓ AGENTS.md — created');
 }

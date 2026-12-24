@@ -34,7 +34,6 @@ create-agent-rules/
         ├── BASE_RULES.md
         ├── LLM_WIKI_GUIDE.md
         ├── PM_TASK_GUIDE.md
-        ├── SSO_GUIDE.md
         ├── index.md
         ├── brainstorming.md
         ├── writing-plans.md

@@ -6,12 +6,10 @@
 
 | Thành phần | Mô tả |
 |-----------|-------|
-| **BASE_RULES** | 14 section chuẩn kỹ thuật bắt buộc: API, lỗi, log, bảo mật, DB, test, CI/CD, repo layout. Tham chiếu RFC, ISO, OWASP, 12-Factor, SemVer, Conventional Commits. |
-| **Superpowers** (13 skill) | Workflow phát triển phần mềm: brainstorm → plan → TDD → code review → verify → finish branch. Distilled tiếng Việt từ [obra/superpowers](https://github.com/obra/superpowers). |
+| **BASE_RULES** | Nguyên tắc lập trình + chuẩn kỹ thuật bắt buộc, chia theo loại dự án: API, lỗi, log, bảo mật, DB, test, CI/CD, repo layout. Tham chiếu RFC, ISO, OWASP, 12-Factor, SemVer, Conventional Commits. |
 | **LLM Wiki Guide** | Hướng dẫn xây dựng kho tri thức `.llm_wiki/` cho agent — theo pattern của Andrej Karpathy. Tự động tích lũy kiến thức qua từng task. |
 | **DESIGN.md Guide** | Hướng dẫn tạo `DESIGN.md` — mô tả visual identity cho coding agent bằng YAML token + prose. Tích hợp CLI `@google/design.md`. |
 | **PM Task Guide** | Workflow làm task qua MCP timeline (clone repo → code → commit → update task). Chỉ dùng khi được yêu cầu. |
-| **SSO Guide** | Hướng dẫn tích hợp AWS Cognito SSO cho `*.dtgsoft.vn`. |
 
 ## Cài đặt
 
@@ -33,25 +31,31 @@ Hành vi:
 ```
 .
 ├── AGENTS.md              # Entry point — đọc trước khi làm gì
-├── .agent_rules/          # Rule + guide chi tiết (19 file)
+├── .agent_rules/          # Rule + guide chi tiết (4 file)
 │   ├── BASE_RULES.md      # Tiêu chuẩn kỹ thuật bắt buộc
 │   ├── LLM_WIKI_GUIDE.md  # Hướng dẫn xây dựng LLM Wiki
 │   ├── DESIGN_MD_GUIDE.md # Hướng dẫn tạo DESIGN.md
-│   ├── PM_TASK_GUIDE.md   # Workflow PM (chỉ khi được yêu cầu)
-│   ├── SSO_GUIDE.md       # Hướng dẫn tích hợp SSO
-│   ├── index.md           # Mục lục Superpowers + sơ đồ workflow
-│   └── *.md               # 13 skill Superpowers
+│   └── PM_TASK_GUIDE.md   # Workflow PM (chỉ khi được yêu cầu)
 ├── create-agent-rules/    # Package npx (publish lên npm)
-└── docs/superpowers/specs/# Spec tài liệu thiết kế
+└── docs/specs/            # Spec tài liệu thiết kế
 ```
 
 ## Cách dùng
 
 Sau khi cài, agent tự động đọc `AGENTS.md` → điều hướng đến đúng guide trong `.agent_rules/`.
 
-**Luồng mặc định:** `BASE_RULES` + `LLM_WIKI_GUIDE` (khi có `.llm_wiki/`) + `DESIGN_MD_GUIDE` (khi có UI) + Superpowers.
+**Luồng mặc định:** `BASE_RULES` + `LLM_WIKI_GUIDE` (khi có `.llm_wiki/`) + `DESIGN_MD_GUIDE` (khi có UI).
 
-**Ví dụ:** Trước khi code feature → đọc `brainstorming.md` → `writing-plans.md` → `test-driven-development.md`.
+**Ví dụ:** Trước khi sửa lỗi → `BASE_RULES §1.3`: tìm root cause, viết property test fail, sửa, chạy lại verify.
+
+## Phát triển
+
+```bash
+npm ci
+npm test        # property test cho installer và kiểm tra template
+```
+
+Sửa rule ở `AGENTS.md` / `.agent_rules/`, rồi đồng bộ sang `create-agent-rules/template/`. Publish: `bash scripts/release-npm.sh <version>` (build từ tag `v<version>`).
 
 ## Ghi nhận & bản quyền
 
@@ -59,7 +63,6 @@ Dự án này tổng hợp, Việt hóa, và mở rộng từ các nguồn sau. 
 
 | Nguồn | Tác giả | License | Sử dụng trong |
 |-------|---------|---------|---------------|
-| [obra/superpowers](https://github.com/obra/superpowers) | obra | MIT | 13 skill trong `.agent_rules/` — brainstorm, plan, TDD, code review, verify, finish branch, debug, worktree, parallel agents, subagent-driven dev, executing plans, writing plans, writing skills |
 | [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) | Andrej Karpathy | — (public gist) | `LLM_WIKI_GUIDE.md` — cấu trúc `.llm_wiki/`, frontmatter, auto-populate, archive, activity log |
 | [google-labs-code/design.md](https://github.com/google-labs-code/design.md) | Google Labs | Apache 2.0 | `DESIGN_MD_GUIDE.md` — format DESIGN.md, YAML token, prose rationale, philosophy |
 
@@ -71,5 +74,4 @@ MIT — xem [LICENSE](./LICENSE).
 
 Các thành phần từ bên thứ ba giữ nguyên license gốc:
 
-- **Superpowers** (obra): MIT
 - **DESIGN.md** (Google Labs): Apache 2.0

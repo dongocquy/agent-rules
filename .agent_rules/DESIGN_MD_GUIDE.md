@@ -261,15 +261,7 @@ Spec chỉ định nghĩa cấu trúc tối thiểu (name + vài category phổ 
 
 ---
 
-## 8. Tích hợp với Superpowers
-
-- **brainstorming:** Khi thiết kế UI mới, đọc `DESIGN.md` để lấy token trước khi code
-- **TDD:** Test UI component có thể assert màu sắc, font, spacing khớp với token trong `DESIGN.md`
-- **code-review:** Reviewer kiểm tra UI mới có dùng đúng token từ `DESIGN.md` không
-
----
-
-## 9. Liên kết
+## 8. Liên kết
 
 - **Upstream:** [google-labs-code/design.md](https://github.com/google-labs-code/design.md)
 - **CLI:** [`@google/design.md`](https://www.npmjs.com/package/@google/design.md)
