@@ -1,6 +1,6 @@
 {
   "name": "@dongocquy/create-agent-rules",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Engineering rules and lgm-* agent skills for Claude Code, Cursor and Codex, installed with one command",
   "bin": "./index.js",
   "files": [

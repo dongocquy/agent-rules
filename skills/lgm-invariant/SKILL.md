@@ -1,6 +1,6 @@
 ---
 name: lgm-invariant
-description: Kiểm tra một bất biến bằng cách chứng minh hoặc đưa ra phản ví dụ. Dùng khi user hỏi một tính chất có luôn đúng không, hoặc khi code dựa vào giả định đó.
+description: Kiểm tra một bất biến bằng cách chứng minh hoặc đưa ra phản ví dụ. Dùng khi user hỏi một tính chất có luôn đúng không, hoặc khi code dựa vào giả định đó. Gồm cả chiến dịch tìm mọi bất biến ngầm trong codebase rồi chứng minh hoặc bác bỏ.
 ---
 
 # Bất biến
@@ -14,3 +14,13 @@ Rule gốc: `.agent_rules/BASE_RULES.md`, `BASE_RULES §1.6`.
 5. Kết luận đúng một trong ba: **đã chứng minh** (kèm giả định), **bị bác bỏ** (kèm phản ví dụ), **chưa chứng minh**.
 
 Test thường và property test chỉ là bằng chứng thực nghiệm, không gọi là chứng minh hình thức.
+
+## Chế độ cả codebase
+
+Dùng khi user muốn tìm các bất biến ngầm mà code đang dựa vào.
+
+1. Quét theo module: assert, comment "luôn/không bao giờ", ép kiểu và bỏ qua null, giả định thứ tự gọi, lock và transaction, ràng buộc DB, cache phải khớp nguồn, `default` không xử lý.
+2. Ghi vào `docs/lgm/invariants.md`: phát biểu, nơi dựa vào (`file:dòng`), nơi duy trì, hậu quả nếu sai, trạng thái.
+3. Xử lý theo hậu quả giảm dần, mỗi mục theo các bước ở trên.
+4. Đã chứng minh thì ưu tiên mã hoá vào type, constraint hoặc model để máy kiểm. Bị bác bỏ thì đưa phản ví dụ và hỏi user trước khi sửa hành vi.
+5. Không khẳng định đã tìm hết: nêu phần đã quét, phần chưa quét, số mục đã chứng minh, bị bác bỏ, chưa chứng minh.

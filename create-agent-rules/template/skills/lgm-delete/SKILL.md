@@ -1,6 +1,6 @@
 ---
 name: lgm-delete
-description: Xoá mã chết, file, dependency hoặc tính năng một cách an toàn, có test và build làm bằng chứng. Dùng khi user yêu cầu xoá hoặc dọn code.
+description: Xoá mã chết, file, dependency hoặc tính năng một cách an toàn, có test và build làm bằng chứng. Dùng khi user yêu cầu xoá hoặc dọn code. Gồm cả chiến dịch quét và thu nhỏ toàn bộ codebase, ví dụ xoá một nửa.
 ---
 
 # Xoá mã
@@ -14,3 +14,13 @@ Rule gốc: `.agent_rules/BASE_RULES.md`, `BASE_RULES §1.5`.
 5. Chạy lại test và build. Fail thì hoàn tác hoặc sửa tham chiếu còn sót; không tắt test để cho qua.
 
 Báo cáo: đã xoá gì, lệnh và kết quả trước, sau.
+
+## Chế độ cả codebase
+
+Dùng khi user muốn thu nhỏ codebase (ví dụ một nửa) mà không chỉ ra phần cần xoá.
+
+1. Đo baseline: số dòng, file, dependency; test và build đang xanh. Chỗ không có test thì viết test hành vi trước khi đụng.
+2. Lập danh sách ứng viên trong `docs/lgm/delete.md`, mỗi mục ghi bằng chứng và rủi ro. Theo thứ tự an toàn: mã không ai gọi, file và dependency thừa, mã trùng lặp, mã tự viết đã có trong thư viện chuẩn, lớp trừu tượng một người dùng, rồi mới đến tính năng ít dùng.
+3. Tính năng chỉ liệt kê để user quyết, MUST NOT tự xoá.
+4. Xoá theo đợt nhỏ, mỗi đợt test và build riêng để hoàn tác được.
+5. Báo tỉ lệ thật. Đích là mục tiêu, không phải chỉ tiêu: MUST NOT đạt bằng cách xoá test, dồn dòng hay làm code khó đọc.

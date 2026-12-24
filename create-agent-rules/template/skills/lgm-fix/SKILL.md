@@ -1,6 +1,6 @@
 ---
 name: lgm-fix
-description: Sửa bug, test fail hoặc hành vi sai theo root cause, kèm property test. Dùng khi user báo lỗi hoặc yêu cầu fix.
+description: Sửa bug, test fail hoặc hành vi sai theo root cause, kèm property test. Dùng khi user báo lỗi hoặc yêu cầu fix. Gồm cả chiến dịch biến mọi bug đã từng sửa trong lịch sử thành property test.
 ---
 
 # Sửa lỗi
@@ -15,3 +15,13 @@ Rule gốc: `.agent_rules/BASE_RULES.md`. Đọc `BASE_RULES §1.3` trước khi
 6. Sửa 3 lần vẫn fail thì dừng, báo user và xem lại kiến trúc.
 
 Báo cáo: root cause, phản ví dụ, thay đổi, kết quả lệnh đã chạy.
+
+## Chế độ cả codebase
+
+Dùng khi user muốn phủ property test cho các bug đã sửa trước đây.
+
+1. Gom danh sách bug: `git log` (commit `fix`, revert), issue và PR đã đóng, changelog, `.llm_wiki/`. Ghi vào `docs/lgm/bugs.md`, mỗi bug một dòng kèm commit sửa.
+2. Mỗi bug: đọc diff, rút ra tính chất đã bị vi phạm, tổng quát hơn ví dụ trong report.
+3. Viết property test, rồi chứng minh nó bắt được bug: chạy trên code trước bản sửa (hoặc hoàn tác bản sửa trong worktree tạm) phải fail, chạy trên code hiện tại phải pass.
+4. Fail trên code hiện tại là bug còn sống: báo user, xử lý theo quy trình sửa lỗi ở trên.
+5. Bug không viết được test (mã đã xoá, chỉ lỗi cấu hình) ghi rõ lý do. Kết thúc bằng số đã phủ, còn lại, bỏ qua.

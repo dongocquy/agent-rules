@@ -29,6 +29,8 @@ Kèm chuẩn cho API, xử lý lỗi, log, bảo mật, dữ liệu, test, CI/CD
 | `lgm-wiki` | Ghi tri thức dự án vào `.llm_wiki/` |
 | `lgm-design` | Tạo và giữ đúng `DESIGN.md` cho giao diện |
 
+Bốn skill `lgm-fix`, `lgm-perf`, `lgm-delete`, `lgm-invariant` có thêm **chế độ cả codebase**, dành cho mục tiêu lớn: nhanh hơn 100x, xoá một nửa mã, biến mọi bug cũ thành property test, chứng minh hoặc bác bỏ các bất biến ngầm. Tiến độ ghi vào `docs/lgm/`.
+
 ## Cài đặt
 
 Chạy ở thư mục gốc của dự án (cần Node 14+):
@@ -56,6 +58,12 @@ Rule có hiệu lực ngay: agent đọc `AGENTS.md` rồi mở guide phù hợp
 /lgm-perf trang danh sách tải chậm
 /lgm-invariant số dư tài khoản không bao giờ âm
 /lgm-review
+
+# Cả codebase
+/lgm-perf mục tiêu nhanh hơn 100x cho luồng import
+/lgm-delete thu nhỏ một nửa codebase
+/lgm-fix phủ property test cho mọi bug đã sửa
+/lgm-invariant tìm mọi bất biến ngầm
 ```
 
 ## Những gì được ghi vào dự án
