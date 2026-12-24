@@ -1,0 +1,104 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const fc = require('fast-check');
+
+const root = path.join(__dirname, '..');
+const installer = path.join(root, 'create-agent-rules', 'index.js');
+const SKILLS = ['lgm-delete', 'lgm-design', 'lgm-fix', 'lgm-invariant', 'lgm-perf', 'lgm-review', 'lgm-wiki'];
+const DIRS = { claude: '.claude/skills', cursor: '.agents/skills', codex: '.agents/skills' };
+const AGENTS = Object.keys(DIRS);
+
+const install = (cwd, args) => spawnSync(process.execPath, [installer, ...args], { cwd, encoding: 'utf8' });
+
+function inTempDir(fn) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lgm-'));
+  try {
+    return fn(dir);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function snapshot(dir, base = dir) {
+  const out = {};
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) Object.assign(out, snapshot(full, base));
+    else out[path.relative(base, full)] = fs.readFileSync(full, 'utf8');
+  }
+  return out;
+}
+
+// Property: for any choice of agents, exactly their skill directories receive
+// every skill, reinstalling changes nothing and other skills are left alone.
+test('skills land only in the directories of the chosen agents', async () => {
+  await fc.assert(
+    fc.property(
+      fc.option(fc.subarray(AGENTS, { minLength: 1 }), { nil: undefined }),
+      fc.boolean(),
+      (agents, equalsForm) => {
+        inTempDir((dir) => {
+          const own = path.join(dir, '.claude', 'skills', 'mine', 'SKILL.md');
+          fs.mkdirSync(path.dirname(own), { recursive: true });
+          fs.writeFileSync(own, 'mine');
+          const value = agents && agents.join(',');
+          const args = !agents ? [] : equalsForm ? [`--agent=${value}`] : ['--agent', value];
+
+          assert.strictEqual(install(dir, args).status, 0);
+          const first = snapshot(dir);
+          const wanted = new Set((agents ?? AGENTS).map((a) => DIRS[a]));
+          for (const base of new Set(Object.values(DIRS))) {
+            for (const skill of SKILLS) {
+              const file = path.join(base, skill, 'SKILL.md');
+              const source = path.join(root, 'skills', skill, 'SKILL.md');
+              assert.strictEqual(first[file], wanted.has(base) ? fs.readFileSync(source, 'utf8') : undefined, file);
+            }
+          }
+          assert.strictEqual(fs.readFileSync(own, 'utf8'), 'mine');
+          assert.strictEqual(install(dir, args).status, 0);
+          assert.deepStrictEqual(snapshot(dir), first);
+        });
+      },
+    ),
+    { numRuns: 20, examples: [[undefined, false]] },
+  );
+});
+
+test('unknown arguments fail without writing anything', async () => {
+  await fc.assert(
+    fc.property(
+      fc.stringMatching(/^[a-z]{1,8}$/).filter((s) => !AGENTS.includes(s)),
+      fc.constantFrom((s) => ['--agent', s], (s) => ['--agent', `claude,${s}`], (s) => [`--${s}x`], () => ['--agent']),
+      (word, makeArgs) => {
+        inTempDir((dir) => {
+          assert.notStrictEqual(install(dir, makeArgs(word)).status, 0);
+          assert.deepStrictEqual(fs.readdirSync(dir), []);
+        });
+      },
+    ),
+    { numRuns: 20 },
+  );
+});
+
+test('every skill is well formed and only cites rules that exist', () => {
+  assert.deepStrictEqual(fs.readdirSync(path.join(root, 'skills')).sort(), SKILLS);
+  const rules = fs.readFileSync(path.join(root, '.agent_rules', 'BASE_RULES.md'), 'utf8');
+  for (const skill of SKILLS) {
+    const text = fs.readFileSync(path.join(root, 'skills', skill, 'SKILL.md'), 'utf8');
+    const head = text.match(/^---\nname: (.+)\ndescription: (.+)\n---\n/);
+    assert.ok(head, `${skill}: frontmatter`);
+    assert.strictEqual(head[1], skill);
+    assert.ok(head[2].length <= 1024 && !head[2].includes(': '), `${skill}: description`);
+    for (const [, section] of text.matchAll(/BASE_RULES(?:\.md)?`? §(\d+(?:\.\d+)?)/g)) {
+      assert.ok(new RegExp(`^(##|###) ${section}[. ]|^- ${section} |^\\| ${section} \\|`, 'm').test(rules), `${skill}: §${section}`);
+    }
+    for (const [, ref] of text.matchAll(/`(\.agent_rules\/[A-Z_]+\.md)`/g)) {
+      assert.ok(fs.existsSync(path.join(root, ref)), `${skill}: ${ref}`);
+    }
+  }
+});

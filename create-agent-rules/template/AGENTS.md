@@ -21,6 +21,10 @@ Giao tiếp bằng **ngôn ngữ user đang dùng**; thuật ngữ, lệnh, code
 | [`LLM_WIKI_GUIDE.md`](.agent_rules/LLM_WIKI_GUIDE.md) | Trước khi tạo, đọc, sửa `.llm_wiki/` (đọc lại mỗi phiên). Dự án chưa có wiki → §4 |
 | [`DESIGN_MD_GUIDE.md`](.agent_rules/DESIGN_MD_GUIDE.md) | Dự án có UI: tạo / dùng / review `DESIGN.md` |
 
+## Skill
+
+`lgm-fix`, `lgm-perf`, `lgm-delete`, `lgm-invariant`, `lgm-review`, `lgm-wiki`, `lgm-design`: quy trình ngắn cho từng loại việc, trỏ về rule ở trên. Dùng khi yêu cầu khớp mô tả của skill.
+
 ## Gate luôn áp dụng (chi tiết trong `BASE_RULES`)
 
 - Sửa lỗi: tìm root cause, kèm property test (§1.3).

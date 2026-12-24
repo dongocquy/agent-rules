@@ -8,10 +8,16 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const template = path.join(root, 'create-agent-rules', 'template');
 const rules = fs.readdirSync(path.join(root, '.agent_rules')).sort();
-const shipped = ['AGENTS.md', ...rules.map((f) => path.join('.agent_rules', f))];
+const skills = fs.readdirSync(path.join(root, 'skills')).sort();
+const shipped = [
+  'AGENTS.md',
+  ...rules.map((f) => path.join('.agent_rules', f)),
+  ...skills.map((s) => path.join('skills', s, 'SKILL.md')),
+];
 
 test('template mirrors the source files', () => {
   assert.deepStrictEqual(fs.readdirSync(path.join(template, '.agent_rules')).sort(), rules);
+  assert.deepStrictEqual(fs.readdirSync(path.join(template, 'skills')).sort(), skills);
   for (const file of shipped) {
     let source = fs.readFileSync(path.join(root, file), 'utf8');
     // The first line of the root AGENTS.md is a rule for this repo only.

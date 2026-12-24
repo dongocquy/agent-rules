@@ -3,6 +3,35 @@
 const fs = require('fs');
 const path = require('path');
 
+// Thư mục skill mà mỗi agent đọc trong dự án.
+const SKILL_DIRS = {
+  claude: path.join('.claude', 'skills'),
+  cursor: path.join('.agents', 'skills'),
+  codex: path.join('.agents', 'skills'),
+};
+const USAGE = 'Usage: create-agent-rules [--agent ' + Object.keys(SKILL_DIRS).join(',') + ']';
+
+// Kiểm tra tham số trước khi ghi bất cứ file nào.
+function parseAgents(args) {
+  if (args.length === 0) return Object.keys(SKILL_DIRS);
+  if (args.length === 1 && (args[0] === '--help' || args[0] === '-h')) {
+    console.log(USAGE);
+    process.exit(0);
+  }
+  let value;
+  if (args.length === 2 && args[0] === '--agent') value = args[1];
+  else if (args.length === 1 && args[0].startsWith('--agent=')) value = args[0].slice('--agent='.length);
+
+  const agents = (value || '').split(',');
+  if (!value || !agents.every((a) => Object.prototype.hasOwnProperty.call(SKILL_DIRS, a))) {
+    console.error('Invalid arguments: ' + args.join(' '));
+    console.error(USAGE);
+    process.exit(1);
+  }
+  return agents;
+}
+
+const agents = parseAgents(process.argv.slice(2));
 const cwd = process.cwd();
 const templateDir = path.join(__dirname, 'template');
 
@@ -67,7 +96,27 @@ for (const file of ruleFiles) {
 
 console.log('✓ .agent_rules/ — ' + ruleFiles.length + ' files installed');
 
-// ─── 3. Tổng kết ──────────────────────────────────────────────────────────
+// ─── 3. Skills — chỉ ghi các thư mục lgm-* của bộ rule ────────────────────
+
+const srcSkills = path.join(templateDir, 'skills');
+const skills = fs.readdirSync(srcSkills);
+
+for (const base of new Set(agents.map((a) => SKILL_DIRS[a]))) {
+  for (const skill of skills) {
+    const dest = path.join(cwd, base, skill, 'SKILL.md');
+    const existed = fs.existsSync(dest);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.copyFileSync(path.join(srcSkills, skill, 'SKILL.md'), dest);
+    if (existed) {
+      overwritten++;
+    } else {
+      created++;
+    }
+  }
+  console.log('✓ ' + base + '/ — ' + skills.length + ' skills installed');
+}
+
+// ─── 4. Tổng kết ──────────────────────────────────────────────────────────
 
 console.log('');
 console.log('create-agent-rules done!');

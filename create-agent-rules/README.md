@@ -1,66 +1,84 @@
 # @dongocquy/create-agent-rules
 
-> Cài bộ quy tắc làm việc cho AI coding agent vào dự án — một dòng lệnh.
+> Bộ quy tắc kỹ thuật và skill `lgm-*` cho AI coding agent: **Claude Code, Cursor, Codex**. Cài bằng một lệnh.
+
+## Tính năng
+
+### Rule luôn áp dụng
+
+`AGENTS.md` và `.agent_rules/BASE_RULES.md` buộc agent làm việc theo chuẩn, không phụ thuộc ngôn ngữ hay framework:
+
+- Nói "nhanh hơn" phải có số đo trước và sau.
+- Xoá mã phải có test và build chứng minh không hỏng; xoá cả tính năng thì hỏi trước.
+- Mỗi lỗi sửa kèm một property test.
+- Bất biến phải chứng minh được hoặc đưa ra phản ví dụ; test thường không phải chứng minh hình thức.
+- Chỉ báo "xong" sau khi đã chạy kiểm chứng.
+- Thao tác phá huỷ hoặc không đảo ngược thì hỏi trước.
+
+Kèm chuẩn cho API, xử lý lỗi, log, bảo mật, dữ liệu, test, CI/CD và tài liệu. Section nào áp dụng tuỳ loại dự án (`BASE_RULES` §0).
+
+### Skill gọi theo lệnh
+
+| Skill | Dùng để |
+|-------|---------|
+| `lgm-fix` | Sửa lỗi: tìm root cause, viết property test fail, sửa |
+| `lgm-perf` | Tối ưu hiệu năng với số đo trước và sau |
+| `lgm-delete` | Xoá mã, dependency an toàn, có test và build làm bằng chứng |
+| `lgm-invariant` | Chứng minh một bất biến hoặc tìm phản ví dụ |
+| `lgm-review` | Review diff theo checklist trước merge |
+| `lgm-wiki` | Ghi tri thức dự án vào `.llm_wiki/` |
+| `lgm-design` | Tạo và giữ đúng `DESIGN.md` cho giao diện |
 
 ## Cài đặt
 
+Chạy ở thư mục gốc của dự án (cần Node 14+):
+
 ```bash
-npx @dongocquy/create-agent-rules
+npx @dongocquy/create-agent-rules                        # cả 3 agent
+npx @dongocquy/create-agent-rules --agent claude         # chỉ Claude Code
+npx @dongocquy/create-agent-rules --agent cursor,codex   # chọn nhiều
 ```
 
-## Hành vi
+| Agent | Skill được cài vào | Gọi skill |
+|-------|--------------------|-----------|
+| Claude Code | `.claude/skills/` | `/lgm-fix` |
+| Cursor | `.agents/skills/` | `/lgm-fix` |
+| Codex | `.agents/skills/` | `$lgm-fix` |
 
-| File/thư mục | Đã tồn tại? | Hành vi |
-|-------------|-------------|---------|
-| `AGENTS.md` | Không | Tạo mới |
-| `AGENTS.md` | Có, chưa cài bộ rule | **Append** vào cuối (giữ nguyên nội dung có sẵn) |
-| `AGENTS.md` | Có, đã cài bộ rule | **Bỏ qua** (chạy lại không nhân đôi) |
-| `.agent_rules/` | Không | Tạo mới toàn bộ |
-| `.agent_rules/<file>` | Có | **Ghi đè** bản mới nhất |
+Cursor cũng đọc được `.claude/skills/`. Nếu thấy skill hiện hai lần, cài riêng một thư mục bằng `--agent`.
 
-Installer không xoá file nào.
+## Sử dụng
 
-## Nâng cấp từ 1.x
+Rule có hiệu lực ngay: agent đọc `AGENTS.md` rồi mở guide phù hợp. Skill thì gọi theo lệnh, hoặc agent tự chọn khi yêu cầu khớp mô tả.
 
-`2.0.0` bỏ các skill Superpowers, `PM_TASK_GUIDE.md` và `SSO_GUIDE.md`. Installer không xoá file cũ và không cập nhật phần `AGENTS.md` đã cài, nên làm tay:
+```text
+/lgm-fix API /orders trả 500 khi giỏ hàng rỗng
+/lgm-perf trang danh sách tải chậm
+/lgm-invariant số dư tài khoản không bao giờ âm
+/lgm-review
+```
 
-> **Nên xoá ngay `SSO_GUIDE.md` cũ:** code mẫu trong đó cho phép tạo phiên đăng nhập giả. Dự án đã làm theo cần rà lại endpoint tạo session.
-
-1. Commit hoặc sao lưu trước.
-2. Xoá file cũ:
-
-   ```bash
-   cd .agent_rules && rm -f PM_TASK_GUIDE.md SSO_GUIDE.md index.md \
-     brainstorming.md dispatching-parallel-agents.md executing-plans.md \
-     finishing-a-development-branch.md receiving-code-review.md \
-     requesting-code-review.md subagent-driven-development.md \
-     systematic-debugging.md test-driven-development.md using-git-worktrees.md \
-     verification-before-completion.md writing-plans.md writing-skills.md && cd ..
-   ```
-
-3. Trong `AGENTS.md`, xoá phần của bộ rule cũ: từ dòng `## Appended by create-agent-rules` đến hết. Nếu cả file do installer tạo và bạn chưa sửa gì, xoá cả file.
-4. Chạy lại `npx @dongocquy/create-agent-rules`.
-
-## Có gì bên trong
-
-Sau khi cài, dự án của bạn sẽ có:
+## Những gì được ghi vào dự án
 
 ```
 .
-├── AGENTS.md              # Entry point — đọc trước khi làm gì
-└── .agent_rules/          # 3 file rule + guide
-    ├── BASE_RULES.md      # Nguyên tắc lập trình + tiêu chuẩn kỹ thuật (14 section)
-    ├── LLM_WIKI_GUIDE.md  # Xây dựng LLM Wiki theo pattern Karpathy
-    └── DESIGN_MD_GUIDE.md # Mô tả visual identity cho agent (DESIGN.md)
+├── AGENTS.md              # Điểm vào, các gate luôn áp dụng
+├── .agent_rules/
+│   ├── BASE_RULES.md      # Nguyên tắc lập trình và chuẩn kỹ thuật
+│   ├── LLM_WIKI_GUIDE.md  # Kho tri thức .llm_wiki/
+│   └── DESIGN_MD_GUIDE.md # Mô tả visual identity
+├── .claude/skills/lgm-*/  # Claude Code
+└── .agents/skills/lgm-*/  # Cursor, Codex
 ```
 
-## Ghi nhận
+Chạy lại lệnh cài để cập nhật:
 
-Dự án tổng hợp và Việt hóa từ:
-
-- [Andrej Karpathy — LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) — knowledge base pattern
-- [google-labs-code/design.md](https://github.com/google-labs-code/design.md) — Apache 2.0 — visual identity spec
+- `AGENTS.md` đã có nội dung của bạn: bộ rule được **append**; đã cài rồi thì **bỏ qua**.
+- File trong `.agent_rules/` và skill `lgm-*`: **ghi đè** bản mới. Đừng sửa trực tiếp các file này.
+- File và skill khác của bạn không bị đụng tới. Installer không xoá file nào.
 
 ## License
 
-MIT — [nguồn trên GitHub](https://github.com/dongocquy/agent-rules)
+MIT — [mã nguồn trên GitHub](https://github.com/dongocquy/agent-rules)
+
+Tham khảo: [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) (Andrej Karpathy) và [design.md](https://github.com/google-labs-code/design.md) (Google Labs, Apache 2.0).

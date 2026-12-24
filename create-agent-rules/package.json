@@ -1,7 +1,7 @@
 {
   "name": "@dongocquy/create-agent-rules",
-  "version": "2.0.1",
-  "description": "Install agent-rules (BASE_RULES + guides) into any project with one command",
+  "version": "2.1.0",
+  "description": "Engineering rules and lgm-* agent skills for Claude Code, Cursor and Codex, installed with one command",
   "bin": "./index.js",
   "files": [
     "index.js",
@@ -16,7 +16,9 @@
     "ai",
     "coding-standards",
     "llm-wiki",
-    "base-rules"
+    "base-rules",
+    "agent-skills",
+    "codex"
   ],
   "license": "MIT",
   "publishConfig": {
