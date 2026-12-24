@@ -1,6 +1,6 @@
 # BASE_RULES — Tiêu chuẩn kỹ thuật bắt buộc cho Agent
 
-> **Phiên bản:** 2.0 · **Phạm vi:** ràng buộc AI agent làm việc trong workspace `agent-rules` và các repo dự án con.
+> **Phiên bản:** 2.0 · **Phạm vi:** ràng buộc AI agent làm việc trong dự án.
 > **Tham chiếu chuẩn quốc tế:** RFC 2119 / 9457 / 9562 / 9700 / 6749 / 7519 · ISO-8601 · OWASP Top 10:2025 / ASVS · The Twelve-Factor App · SemVer 2.0.0 · Conventional Commits 1.0.0 · OpenTelemetry · W3C Trace Context · Kubernetes Probes.
 > **Quy ước từ khoá:** **MUST / MUST NOT / SHOULD / SHOULD NOT / MAY** theo **RFC 2119**.
 
