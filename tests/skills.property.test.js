@@ -102,3 +102,11 @@ test('every skill is well formed and only cites rules that exist', () => {
     }
   }
 });
+
+test('every guide section a wiki skill cites exists in the guide', () => {
+  const skill = fs.readFileSync(path.join(root, 'skills', 'lgm-wiki', 'SKILL.md'), 'utf8');
+  const guide = fs.readFileSync(path.join(root, '.agent_rules', 'LLM_WIKI_GUIDE.md'), 'utf8');
+  const cited = [...skill.matchAll(/(?<!BASE_RULES )§(\d+)/g)].map((m) => m[1]);
+  assert.deepStrictEqual([...new Set(cited)].sort(), ['4', '5', '7', '8']);
+  for (const section of cited) assert.match(guide, new RegExp(`^## ${section}\\.`, 'm'));
+});
