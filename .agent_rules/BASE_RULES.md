@@ -66,6 +66,12 @@
 - MUST xem đối tượng trước khi xoá / ghi đè. MUST NOT tắt test, lint, check bảo mật để cho qua.
 - Commit / push chỉ khi user hoặc quy trình đã chọn yêu cầu.
 
+### 1.9 Cưỡng chế bằng máy
+
+- Rule mà máy kiểm được MUST được thể hiện bằng type, lint, test hoặc hook; văn bản chỉ giữ phần cần phán đoán.
+- Kiểm tra mới MUST được thấy fail trên một vi phạm cố ý trước khi tin.
+- Thêm hoặc bỏ chỉ dẫn cho agent SHOULD dựa trên số đo hành vi trước và sau; số đo không phải chứng minh (§1.6).
+
 ---
 
 ## 2. API & hợp đồng dữ liệu

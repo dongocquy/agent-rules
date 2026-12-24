@@ -28,6 +28,7 @@ Kèm chuẩn cho API, xử lý lỗi, log, bảo mật, dữ liệu, test, CI/CD
 | `lgm-invariant` | Chứng minh một bất biến hoặc tìm phản ví dụ |
 | `lgm-review` | Review diff theo checklist trước merge |
 | `lgm-wiki` | Đọc, đối chiếu và ghi tri thức dự án vào `.llm_wiki/`, kèm nhật ký hoạt động |
+| `lgm-enforce` | Biến rule dạng văn bản thành type, lint, test, hook |
 | `lgm-design` | Tạo và giữ đúng `DESIGN.md` cho giao diện |
 
 Bốn skill `lgm-fix`, `lgm-perf`, `lgm-delete`, `lgm-invariant` có thêm **chế độ cả codebase**, dành cho mục tiêu lớn: nhanh hơn 100x, xoá một nửa mã, biến mọi bug cũ thành property test, chứng minh hoặc bác bỏ các bất biến ngầm. Tiến độ ghi vào `docs/lgm/`.

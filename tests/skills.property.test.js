@@ -9,7 +9,7 @@ const fc = require('fast-check');
 
 const root = path.join(__dirname, '..');
 const installer = path.join(root, 'create-agent-rules', 'index.js');
-const SKILLS = ['lgm-delete', 'lgm-design', 'lgm-fix', 'lgm-invariant', 'lgm-perf', 'lgm-review', 'lgm-wiki'];
+const SKILLS = ['lgm-delete', 'lgm-design', 'lgm-enforce', 'lgm-fix', 'lgm-invariant', 'lgm-perf', 'lgm-review', 'lgm-wiki'];
 const DIRS = { claude: '.claude/skills', cursor: '.agents/skills', codex: '.agents/skills' };
 const AGENTS = Object.keys(DIRS);
 
