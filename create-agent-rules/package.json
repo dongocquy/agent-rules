@@ -1,6 +1,6 @@
 {
   "name": "@dongocquy/create-agent-rules",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Install agent-rules (BASE_RULES + guides) into any project with one command",
   "bin": "./index.js",
   "files": [
