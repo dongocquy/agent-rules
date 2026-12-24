@@ -1,7 +1,7 @@
 # BASE_RULES — Tiêu chuẩn kỹ thuật bắt buộc cho Agent
 
 > **Phiên bản:** 2.0 · **Phạm vi:** ràng buộc AI agent làm việc trong dự án.
-> **Tham chiếu chuẩn quốc tế:** RFC 2119 / 9457 / 9562 / 9700 / 6749 / 7519 · ISO-8601 · OWASP Top 10:2025 / ASVS · The Twelve-Factor App · SemVer 2.0.0 · Conventional Commits 1.0.0 · OpenTelemetry · W3C Trace Context · Kubernetes Probes.
+> **Tham chiếu chuẩn quốc tế:** RFC 2119 / 9457 / 9562 / 9700 / 6749 / 7519 · ISO-8601 · OWASP Top 10:2025 / ASVS · The Twelve-Factor App · SemVer 2.0.0 · Conventional Commits 1.0.0 · OpenTelemetry · W3C Trace Context.
 > **Quy ước từ khoá:** **MUST / MUST NOT / SHOULD / SHOULD NOT / MAY** theo **RFC 2119**.
 
 ## 0. Phạm vi áp dụng
@@ -10,10 +10,10 @@
 
 | Nhóm | Section |
 |------|---------|
-| **Mọi dự án** (kể cả CLI, thư viện, script) | §1, §3.3–§3.7, §5.3–§5.5, §5.7–§5.9, §5.11, §8, §9, §12.3, §14 |
+| **Mọi dự án** (kể cả CLI, thư viện, script) | §1, §3.3–§3.7, §5.3–§5.5, §5.7–§5.9, §5.11, §8, §9, §12.1, §12.3, §13.1–§13.2, §14 |
 | **Có API** | thêm §2, §3.1–§3.2, §5.1–§5.2, §5.10 |
-| **Có DB** | thêm §6, §13 (`docs/erd.json`) |
-| **Service chạy lâu dài** | thêm §4, §5.6, §7, §10, §11, §12.1–§12.2, §13 |
+| **Có DB** | thêm §6, §13.3 |
+| **Service chạy lâu dài** | thêm §4, §5.6, §7, §10, §11, §12.2 |
 
 ---
 
@@ -72,14 +72,14 @@
 
 | # | Quy tắc | Chuẩn |
 |---|--------|-------|
-| 2.1 | API MUST có hợp đồng versioned: **OpenAPI 3.x** (REST) hoặc **gRPC `.proto`** (RPC). | OpenAPI 3.1, Protocol Buffers |
-| 2.2 | Version qua URL `/v{N}` hoặc header `Accept: ...; version=N`; tuân **SemVer 2.0.0**. | SemVer 2.0.0 |
+| 2.1 | API MUST có hợp đồng tường minh và versioned (vd OpenAPI, `.proto`, GraphQL schema). | OpenAPI, Protocol Buffers, GraphQL |
+| 2.2 | Cách đánh version MUST thống nhất toàn hệ thống; thay đổi phá vỡ hợp đồng MUST tăng version major. | SemVer 2.0.0 |
 | 2.3 | MUST NOT phá vỡ backward-compatibility khi chưa công bố lộ trình deprecation tối thiểu 1 release cycle. | — |
 | 2.4 | Field naming MUST nhất quán toàn hệ thống (chọn 1: `snake_case` hoặc `camelCase`, giữ nguyên). | — |
 | 2.5 | Thời gian MUST theo **ISO-8601 / RFC 3339** kèm timezone (khuyến nghị `Z` = UTC). | ISO-8601, RFC 3339 |
-| 2.6 | Định danh MUST dùng **UUIDv4 / UUIDv7** hoặc **ULID** — không phơi auto-increment ra ngoài. | RFC 9562, ULID spec |
-| 2.7 | Lỗi HTTP MUST theo **RFC 9457 (Problem Details; 9457 thay 7807)** với tối thiểu: `type`, `title`, `status`, `detail`, `instance`, `trace_id`. | RFC 9457 |
-| 2.8 | Response thành công MUST có: `status`, `data`, `trace_id`, `timestamp`. | — |
+| 2.6 | Định danh phơi ra ngoài SHOULD khó đoán (vd UUIDv4 / UUIDv7, ULID); ID tuần tự MUST NOT là lớp bảo vệ quyền truy cập. | RFC 9562 |
+| 2.7 | Lỗi trả về MUST theo một định dạng thống nhất, máy đọc được, có mã lỗi và trace ID; HTTP API SHOULD dùng **Problem Details**. | RFC 9457 |
+| 2.8 | Định dạng response thành công MUST nhất quán toàn hệ thống. | — |
 | 2.10 | Endpoint trả danh sách MUST phân trang và giới hạn kích thước trang. | — |
 | 2.9 | Endpoint ghi quan trọng không idempotent sẵn (`POST`, `PATCH`) MUST hỗ trợ header `Idempotency-Key`; `PUT` / `DELETE` MUST giữ đúng ngữ nghĩa idempotent. | IETF draft `idempotency-key-header` |
 
@@ -87,7 +87,7 @@
 
 ## 3. Xử lý lỗi
 
-- 3.1 Mã lỗi nội bộ MUST chuẩn hoá theo prefix domain (vd `AUTH_001`, `BILL_104`) và có **error catalog** tập trung.
+- 3.1 Mã lỗi nội bộ MUST ổn định, nhất quán và được liệt kê ở một nơi.
 - 3.2 Lỗi do client → **4xx**; lỗi do server → **5xx**. MUST NOT trộn lẫn ngữ nghĩa.
 - 3.3 MUST NOT trả stacktrace, raw SQL, secret, internal path, hoặc IP nội bộ ra client.
 - 3.4 Message hiển thị cho end-user MUST ngắn, an toàn, không leak thông tin nhạy cảm.
@@ -102,18 +102,18 @@
 - 4.1 Log MUST structured (1 JSON / dòng) với tối thiểu các field: `service`, `env`, `level`, `trace_id`, `span_id`, `request_id`, `latency_ms`, `error_code`.
 - 4.2 Tracing MUST tuân **W3C Trace Context** (`traceparent`, `tracestate`) và propagate xuyên service — khuyến nghị **OpenTelemetry**.
 - 4.3 Metrics tối thiểu theo **RED** (Rate, Errors, Duration); resource theo **USE** (Utilization, Saturation, Errors).
-- 4.4 Mỗi service MUST expose `/healthz` (**liveness**) và `/readyz` (**readiness**) tương thích **Kubernetes probes**.
-- 4.5 Log MUST NOT chứa PII / secret chưa mask; tuân **GDPR Art. 5** (data minimization).
+- 4.4 Service MUST có cách kiểm tra **liveness** và **readiness** (vd `/healthz`, `/readyz`).
+- 4.5 Log MUST NOT chứa PII / secret chưa mask; chỉ thu thập dữ liệu cần thiết (data minimization).
 
 ---
 
 ## 5. Bảo mật
 
-- 5.1 Auth MUST dùng **OAuth 2.0 / OIDC** (RFC 6749, OpenID Connect 1.0) với access token **JWT** (RFC 7519). Web client MUST NOT lưu token trong `localStorage`. MUST NOT dùng implicit flow; dùng authorization code + PKCE (RFC 9700). Server MUST tự verify token, không tin danh tính do client gửi.
-- 5.2 Authorization MUST theo **RBAC** hoặc **ABAC**; mặc định **least-privilege**.
+- 5.1 Xác thực MUST dùng chuẩn và thư viện đã được kiểm chứng (vd OAuth 2.0 / OIDC), không tự chế giao thức. MUST NOT dùng implicit flow (RFC 9700). Web client MUST NOT lưu token trong `localStorage`. Server MUST tự xác minh danh tính, không tin dữ liệu client khai.
+- 5.2 Quyền MUST được kiểm tra ở server cho từng tài nguyên; mặc định **least-privilege**.
 - 5.3 Mọi input MUST validate (type, range, format, length) và sanitize trước xử lý.
 - 5.4 MUST phòng tối thiểu **OWASP Top 10:2025** — đặc biệt: Broken Access Control (gồm SSRF), Security Misconfiguration, Software Supply Chain Failures, Injection (SQL / NoSQL / Command), Authentication Failures, Mishandling of Exceptional Conditions; cộng **Path Traversal**.
-- 5.5 Secret MUST NOT vào git; lưu trong vault chuyên dụng (HashiCorp Vault, AWS/GCP Secrets Manager, Doppler, GitHub Actions Secrets).
+- 5.5 Secret MUST NOT vào git; cấp qua env hoặc secret manager.
 - 5.6 Mọi hành động nhạy cảm (login, đổi quyền, xoá data, export, admin action) MUST ghi **audit log bất biến**.
 - 5.7 Crypto MUST dùng thư viện chuẩn (libsodium, BouncyCastle, Tink…). Password MUST hash bằng **Argon2id** hoặc **bcrypt cost ≥ 12**. MUST NOT dùng MD5 / SHA1 cho mục đích bảo mật.
 - 5.8 **Supply chain:** MUST commit lockfile; kiểm tra dependency mới (đúng tên, còn bảo trì, license) trước khi thêm; ưu tiên thư viện chuẩn đã có; CI quét lỗ hổng.
@@ -125,13 +125,13 @@
 
 ## 6. Dữ liệu & cơ sở dữ liệu
 
-- 6.1 **Database-per-service**: mỗi service sở hữu schema riêng.
+- 6.1 Mỗi bảng / schema MUST có một module hoặc service sở hữu rõ ràng.
 - 6.2 Service khác MUST NOT truy cập trực tiếp DB của service khác — chỉ qua API / event.
-- 6.3 Giao dịch xuyên service MUST dùng **Saga** (choreography/orchestration) hoặc **Transactional Outbox**.
-- 6.4 Migration MUST versioned (Flyway, Liquibase, Alembic, `golang-migrate`, Prisma…) và MUST có script **rollback**.
+- 6.3 Thao tác trải qua nhiều hệ thống MUST xử lý được thất bại một phần (idempotency, bù trừ, outbox).
+- 6.4 Migration MUST versioned và MUST có đường **rollback** hoặc khôi phục.
 - 6.5 Schema change MUST backward-compatible — áp dụng pattern **Expand → Migrate → Contract**.
 - 6.6 Index, FK, unique constraint MUST khai báo tường minh trong migration (không tạo qua console).
-- 6.7 MUST NOT đánh đổi data integrity để lấy tiện lợi; soft delete + audit timestamps là mặc định cho entity quan trọng.
+- 6.7 MUST NOT đánh đổi data integrity để lấy tiện lợi. Chính sách xoá và lưu giữ dữ liệu (soft delete, audit timestamp) MUST được quyết định tường minh.
 - 6.8 **Concurrency:** dữ liệu ghi đồng thời MUST có transaction đúng isolation level, constraint ở DB, hoặc optimistic lock. MUST NOT "đọc rồi ghi" mà không bảo vệ.
 - 6.9 Tiền MUST dùng decimal hoặc số nguyên đơn vị nhỏ nhất, MUST NOT dùng float. Thời điểm lưu UTC.
 - 6.10 MUST tránh N+1 query. Dữ liệu quan trọng MUST có backup và đã **thử restore**.
@@ -140,11 +140,11 @@
 
 ## 7. Giao tiếp giữa service
 
-- 7.1 Đồng bộ (REST / gRPC) CHỈ dùng cho tác vụ ngắn (mục tiêu < 300ms p95).
-- 7.2 Tác vụ dài / async / fan-out MUST dùng message broker (Kafka, RabbitMQ, NATS, SQS, Pub/Sub).
+- 7.1 Gọi đồng bộ CHỈ dùng cho tác vụ ngắn, có mục tiêu độ trễ được nêu rõ.
+- 7.2 Tác vụ dài hoặc fan-out SHOULD chạy bất đồng bộ (queue, message broker).
 - 7.3 Mọi outbound call MUST có **timeout** tường minh — không có default vô hạn.
-- 7.4 MUST áp **Circuit Breaker** (Resilience4j, Polly, `gobreaker`…) cho mọi dependency có thể fail.
-- 7.5 MUST áp **Bulkhead** để cô lập thread / connection pool theo dependency.
+- 7.4 Dependency có thể fail MUST được cô lập để không kéo sập cả hệ thống (vd circuit breaker).
+- 7.5 Thread / connection pool MUST có giới hạn; SHOULD tách theo dependency.
 - 7.6 Event MUST có metadata: `event_id`, `event_type`, `event_version`, `occurred_at`, `producer`.
 - 7.7 Event schema change MUST backward-compatible (chỉ thêm field optional, deprecate trước khi xoá).
 
@@ -152,8 +152,8 @@
 
 ## 8. Chất lượng mã nguồn
 
-- 8.1 MUST dùng formatter chuẩn theo ngôn ngữ (Prettier, Black, gofmt, rustfmt, ktlint, dotnet format…).
-- 8.2 MUST pass linter + static analysis (ESLint, Ruff, golangci-lint, Clippy, SonarQube, Semgrep…) trước khi merge.
+- 8.1 MUST dùng formatter chuẩn của ngôn ngữ / dự án.
+- 8.2 MUST pass linter + static analysis của dự án trước khi merge.
 - 8.3 Tên biến / hàm / module MUST diễn đạt ý nghĩa; ưu tiên dễ đọc hơn ngắn.
 - 8.7 Tài nguyên (file, connection, goroutine, listener) MUST được đóng / huỷ ở mọi nhánh, kể cả khi lỗi; input và hàng đợi MUST có giới hạn kích thước.
 - 8.8 State dùng chung giữa thread / task MUST được đồng bộ; ưu tiên dữ liệu bất biến.
@@ -166,9 +166,9 @@
 ## 9. Kiểm thử
 
 - 9.1 Unit test MUST có cho mọi business logic cốt lõi.
-- 9.2 Integration test MUST có cho tương tác với DB, cache, queue, external API (khuyến nghị **Testcontainers** hoặc mock chuẩn).
+- 9.2 Integration test MUST có cho tương tác với DB, cache, queue, API ngoài.
 - 9.3 End-to-end test MUST phủ các luồng nghiệp vụ critical (happy path + key edge case).
-- 9.4 Contract test MUST có giữa service consumer ↔ producer (Pact, Spring Cloud Contract, hoặc validate qua OpenAPI / proto).
+- 9.4 Hợp đồng giữa bên gọi và bên cung cấp MUST được kiểm thử.
 - 9.5 Test MUST gồm: giá trị biên (empty, max, null, negative), input xấu, concurrency, failure injection.
 - 9.6 Ưu tiên **risk coverage** > line coverage — cover code có rủi ro, không chạy theo %.
 
@@ -176,52 +176,36 @@
 
 ## 10. CI/CD & phát hành
 
-- 10.1 **Build once, deploy many**: artifact build duy nhất 1 lần, promote qua các môi trường (dev → staging → prod).
-- 10.2 Pipeline CI tối thiểu MUST gồm: `format check → lint → unit test → integration test → SAST + dependency scan (Trivy / Snyk / Dependabot / OWASP Dependency-Check) → build → package → sign`.
-- 10.3 Deployment MUST hỗ trợ rollback nhanh (< 5 phút) — Helm rollback, blue/green, canary, hoặc image revert.
+- 10.1 **Build once, deploy many**: artifact build một lần, dùng lại qua mọi môi trường.
+- 10.2 Pipeline CI MUST gồm: format check, lint, test, quét bảo mật & dependency, build.
+- 10.3 Deployment MUST rollback được nhanh, theo cách đã thử trước.
 - 10.4 DB change MUST backward-compatible với phiên bản code cũ đang chạy song song.
-- 10.5 Release strategy MUST hạn chế downtime: **blue/green**, **canary**, hoặc **rolling**. Service public MUST NOT downtime trong release thường.
+- 10.5 Cách release MUST đáp ứng mức downtime cho phép của hệ thống (vd rolling, blue/green, canary).
 
 ---
 
 ## 11. Cấu hình & môi trường
 
 - 11.1 Tuân **The Twelve-Factor App** (12factor.net) — đặc biệt **III. Config**, **V. Build/Release/Run**, **XI. Logs**.
-- 11.2 Service MUST stateless; state lưu external store (DB, cache, object storage, queue).
-- 11.3 Config MUST validate schema khi khởi động — **fail fast** nếu thiếu/sai (vd dùng `envalid`, `viper`, `pydantic-settings`, `figment`…).
+- 11.2 Tầng ứng dụng SHOULD stateless; state để ở kho lưu trữ bền.
+- 11.3 Config MUST được validate khi khởi động — **fail fast** nếu thiếu / sai.
 
 ---
 
 ## 12. Tài liệu & kỷ luật làm việc
 
-- 12.1 Mỗi service MUST có `README.md` chứa: purpose, run, test, env vars, endpoint chính, dependency.
-- 12.2 MUST có **runbook** (`docs/runbook.md`): cách deploy, rollback, debug khi incident, mapping alert → action.
-- 12.3 Quyết định kiến trúc lớn MUST viết **ADR** (`docs/adr/NNNN-<title>.md`, template Michael Nygard).
+- 12.1 Dự án MUST có `README.md`: mục đích, cách chạy, test, cấu hình, dependency.
+- 12.2 Service vận hành thật MUST có **runbook**: deploy, rollback, xử lý sự cố.
+- 12.3 Quyết định kiến trúc lớn SHOULD ghi **ADR**.
 - 12.4 **Definition of Done** của mọi task = checklist §14.
 
 ---
 
 ## 13. Cấu trúc repository
 
-Mỗi service MUST có cấu trúc tương đương (đặt tên theo convention ngôn ngữ):
-
-```
-.
-├── cmd/  | src/         # entry point
-├── internal/ | lib/     # domain & business logic (không export ngoài)
-├── api/                 # OpenAPI / .proto contracts
-├── configs/             # config mẫu (KHÔNG chứa secret)
-├── migrations/          # versioned DB scripts
-├── scripts/             # dev tooling
-├── tests/               # integration / e2e
-├── docs/
-│   ├── adr/             # Architecture Decision Records
-│   ├── erd.json         # ERD dạng JSON (nếu có DB)
-│   └── runbook.md
-└── README.md
-```
-
-> Khi feature có liên quan dữ liệu: agent MUST **hỏi user về schema DB trước khi code** và tạo / cập nhật `docs/erd.json`.
+- 13.1 MUST theo quy ước của ngôn ngữ / framework và cấu trúc đang có của repo.
+- 13.2 Tách rõ code nghiệp vụ, hợp đồng API, migration, test, cấu hình mẫu (KHÔNG chứa secret), tài liệu.
+- 13.3 Feature liên quan dữ liệu: MUST **thống nhất schema với user trước khi code** và ghi lại trong repo (ERD hoặc file schema).
 
 ---
 
@@ -232,16 +216,16 @@ Mỗi service MUST có cấu trúc tương đương (đặt tên theo convention
 | ☐ | Lỗi đã sửa có property test; claim "nhanh hơn" có số đo trước/sau | §1.3, §1.4 |
 | ☐ | Mã bị xoá đã qua test + build; xoá tính năng đã được user đồng ý | §1.5 |
 | ☐ | API contract đã update + version SemVer | §2 |
-| ☐ | Error format theo RFC 9457, không nuốt lỗi, không leak nội bộ | §3 |
-| ☐ | Log structured + `trace_id` propagate đầy đủ | §4 |
+| ☐ | Định dạng lỗi thống nhất, không nuốt lỗi, không leak nội bộ | §3 |
+| ☐ | Log structured + trace đầy đủ | §4 |
 | ☐ | Input validate; secret không trong code; OWASP check pass | §5 |
 | ☐ | Migration có rollback + backward-compatible | §6 |
-| ☐ | Timeout + circuit breaker cho mọi outbound call | §7 |
+| ☐ | Outbound call có timeout, retry / cô lập đúng | §7 |
 | ☐ | Lint + static analysis pass; Conventional Commits | §8 |
 | ☐ | Test (unit, và integration / contract nếu có) + build pass, cover luồng critical | §9 |
 | ☐ | CI xanh; security scan không `HIGH` / `CRITICAL` | §10 |
-| ☐ | Config validate khi boot; service stateless | §11 |
+| ☐ | Config validate khi boot; state để đúng chỗ | §11 |
 | ☐ | README / ADR / runbook cập nhật | §12 |
-| ☐ | Cấu trúc thư mục đúng convention | §13 |
+| ☐ | Cấu trúc thư mục đúng quy ước của dự án | §13 |
 
 Dòng nào thuộc section ngoài phạm vi (§0) thì ghi N/A.

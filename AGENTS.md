@@ -13,7 +13,7 @@
 
 ## Ngôn ngữ
 
-Giao tiếp bằng **tiếng Việt**; thuật ngữ, lệnh, code, log, error message giữ **tiếng Anh**.
+Giao tiếp bằng **ngôn ngữ user đang dùng**; thuật ngữ, lệnh, code, log, error message giữ nguyên **tiếng Anh**.
 
 ## Đọc gì, khi nào
 
@@ -31,5 +31,5 @@ Giao tiếp bằng **tiếng Việt**; thuật ngữ, lệnh, code, log, error m
 - Bất biến: chứng minh hoặc đưa phản ví dụ; test không phải chứng minh hình thức (§1.6).
 - Báo "done": chỉ sau khi vừa chạy verify và đọc output (§1.7).
 - Phá huỷ / không đảo ngược: hỏi trước (§1.8). Không commit secret (§5.5).
-- Feature có DB: hỏi schema → `docs/erd.json` → mới code (§13).
+- Feature có DB: thống nhất schema trước khi code (§13.3).
 - Từ chối hoặc đẩy lùi yêu cầu: dẫn section cụ thể.
