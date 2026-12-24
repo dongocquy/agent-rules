@@ -14,6 +14,7 @@
 - Bất biến phải chứng minh được hoặc đưa ra phản ví dụ; test thường không phải chứng minh hình thức.
 - Chỉ báo "xong" sau khi đã chạy kiểm chứng.
 - Thao tác phá huỷ hoặc không đảo ngược thì hỏi trước.
+- Model first: phân tích nghiệp vụ và mô hình dữ liệu, duyệt `docs/erd.json` rồi mới tạo schema và viết code.
 
 Kèm chuẩn cho API, xử lý lỗi, log, bảo mật, dữ liệu, test, CI/CD và tài liệu. Section nào áp dụng tuỳ loại dự án (`BASE_RULES` §0).
 

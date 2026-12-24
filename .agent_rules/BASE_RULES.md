@@ -205,7 +205,18 @@
 
 - 13.1 MUST theo quy ước của ngôn ngữ / framework và cấu trúc đang có của repo.
 - 13.2 Tách rõ code nghiệp vụ, hợp đồng API, migration, test, cấu hình mẫu (KHÔNG chứa secret), tài liệu.
-- 13.3 Feature liên quan dữ liệu: MUST **thống nhất schema với user trước khi code** và ghi lại trong repo (ERD hoặc file schema).
+- 13.3 **Model first.** Feature có dữ liệu lưu trữ MUST đi theo chuỗi sau, xong bước trước mới sang bước sau:
+  1. **Nghiệp vụ:** ai làm gì, các use case và luồng chính.
+  2. **Model:** thực thể, thuộc tính, quan hệ 1-1 / 1-n / n-n, trạng thái và chuyển trạng thái, bất biến, chủ sở hữu dữ liệu.
+  3. **`docs/erd.json`:** ghi model vào đây (kèm trạng thái, bất biến); user duyệt **trước khi** viết migration và code.
+  4. **Schema:** bảng, khoá, constraint; `n-n` qua bảng trung gian; chuẩn hoá trước, chỉ phi chuẩn hoá khi có số đo (§1.4); index theo truy vấn thực tế.
+  5. **Migration**, rồi **code và test**: mỗi bất biến MUST được constraint hoặc test bảo vệ.
+
+  Quy tắc đi kèm:
+  - Làm lặp theo từng feature, chỉ model đủ cho việc đang làm.
+  - Đổi mô hình thì sửa `docs/erd.json` trước; file, migration và code MUST khớp trong cùng thay đổi. SHOULD có test hoặc bước CI phát hiện lệch.
+  - Dự án đã có DB nhưng chưa có file → dựng từ schema hiện tại, user xác nhận rồi mới đổi.
+  - Không áp dụng cho feature không lưu dữ liệu và bug fix không đổi mô hình.
 
 ---
 
@@ -219,6 +230,7 @@
 | ☐ | Định dạng lỗi thống nhất, không nuốt lỗi, không leak nội bộ | §3 |
 | ☐ | Log structured + trace đầy đủ | §4 |
 | ☐ | Input validate; secret không trong code; OWASP check pass | §5 |
+| ☐ | `docs/erd.json` đã duyệt, khớp migration và code; bất biến có constraint hoặc test | §13.3 |
 | ☐ | Migration có rollback + backward-compatible | §6 |
 | ☐ | Outbound call có timeout, retry / cô lập đúng | §7 |
 | ☐ | Lint + static analysis pass; Conventional Commits | §8 |

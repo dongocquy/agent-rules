@@ -33,5 +33,5 @@ Giao tiếp bằng **ngôn ngữ user đang dùng**; thuật ngữ, lệnh, code
 - Bất biến: chứng minh hoặc đưa phản ví dụ; test không phải chứng minh hình thức (§1.6).
 - Báo "done": chỉ sau khi vừa chạy verify và đọc output (§1.7).
 - Phá huỷ / không đảo ngược: hỏi trước (§1.8). Không commit secret (§5.5).
-- Feature có DB: thống nhất schema trước khi code (§13.3).
+- **Model first:** feature có dữ liệu đi theo nghiệp vụ → model → `docs/erd.json` (user duyệt) → schema → migration → code (§13.3).
 - Từ chối hoặc đẩy lùi yêu cầu: dẫn section cụ thể.
