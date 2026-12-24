@@ -7,8 +7,11 @@ description: Xoá mã chết, file, dependency hoặc tính năng một cách an
 
 Rule gốc: `.agent_rules/BASE_RULES.md`, `BASE_RULES §1.5`.
 
+**Không có đối số:** chỉ quét và liệt kê ứng viên kèm bằng chứng, **không xoá gì**, rồi hỏi user chọn.
+
 1. Xác định đang xoá **mã thừa** hay **cả một tính năng**. Tính năng thì **hỏi user trước**, nêu rõ ai bị ảnh hưởng.
-2. Tìm mọi tham chiếu: import, gọi động, cấu hình, script, tài liệu, API công khai.
+2. Tìm mọi tham chiếu: import, gọi động, cấu hình, script, tài liệu, API công khai. API hay thư viện có người dùng bên ngoài repo thì hỏi trước.
+   Xoá bảng, cột hoặc dữ liệu là không đảo ngược: hỏi trước (`BASE_RULES §1.8`) và cập nhật model trước (`BASE_RULES §13.3`). Test và build không chứng minh được dữ liệu an toàn.
 3. Chạy test và build **trước** khi xoá để biết trạng thái gốc.
 4. Xoá, kể cả test, cấu hình và tài liệu chỉ phục vụ phần đó.
 5. Chạy lại test và build. Fail thì hoàn tác hoặc sửa tham chiếu còn sót; không tắt test để cho qua.

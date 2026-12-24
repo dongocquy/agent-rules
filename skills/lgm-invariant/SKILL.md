@@ -7,11 +7,14 @@ description: Kiểm tra một bất biến bằng cách chứng minh hoặc đư
 
 Rule gốc: `.agent_rules/BASE_RULES.md`, `BASE_RULES §1.6`.
 
+**Không có đối số:** hỏi user tính chất hoặc module cần kiểm. Không tự quét cả codebase.
+
 1. Phát biểu bất biến chính xác: miền input, trạng thái đầu, điều phải luôn đúng.
 2. Tìm phản ví dụ trước: giá trị biên, thứ tự thực thi xen kẽ, lỗi giữa chừng, sinh input tự động.
 3. Có phản ví dụ thì thu nhỏ và đưa lệnh tái hiện.
 4. Không có thì chứng minh: lập luận đủ mọi trường hợp (quy nạp, phân ca), type system, model checker hoặc proof assistant.
-5. Kết luận đúng một trong ba: **đã chứng minh** (kèm giả định), **bị bác bỏ** (kèm phản ví dụ), **chưa chứng minh**.
+5. Báo cáo đúng một trong ba: **đã chứng minh** (kèm giả định), **bị bác bỏ** (kèm phản ví dụ), **chưa chứng minh**.
+6. Bị bác bỏ thì nêu hậu quả; chỉ sửa khi user yêu cầu, theo `lgm-fix`.
 
 Test thường và property test chỉ là bằng chứng thực nghiệm, không gọi là chứng minh hình thức.
 

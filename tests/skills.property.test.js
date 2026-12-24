@@ -110,3 +110,12 @@ test('every guide section a wiki skill cites exists in the guide', () => {
   assert.deepStrictEqual([...new Set(cited)].sort(), ['4', '5', '7', '8']);
   for (const section of cited) assert.match(guide, new RegExp(`^## ${section}\\.`, 'm'));
 });
+
+// A bare command must have a defined behaviour and every run must end in a report.
+test('every skill defines its no-argument behaviour and a report', () => {
+  for (const skill of SKILLS) {
+    const text = fs.readFileSync(path.join(root, 'skills', skill, 'SKILL.md'), 'utf8');
+    assert.match(text, /\*\*Không có đối số:\*\*|Không có thì xét lần lượt/, `${skill}: no-argument`);
+    assert.match(text, /Báo cáo/, `${skill}: report`);
+  }
+});

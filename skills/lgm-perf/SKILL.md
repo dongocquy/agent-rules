@@ -7,9 +7,12 @@ description: Tối ưu hiệu năng có số đo trước và sau. Dùng khi use
 
 Rule gốc: `.agent_rules/BASE_RULES.md`, `BASE_RULES §1.4`.
 
+**Không có đối số:** hỏi user chậm ở đâu và đích cần đạt. Không tự mở chiến dịch cả codebase.
+
 1. Chọn chỉ số (latency, throughput, bộ nhớ, kích thước) và lệnh đo lặp lại được.
 2. Đo **trước** khi sửa: cùng dữ liệu, cùng môi trường, nhiều lần chạy. Ghi trung vị và độ dao động.
 3. Profile để tìm chỗ tốn nhất. Không tối ưu theo cảm giác.
+   Không chạy tải hay profile trên production hoặc hệ thống dùng chung khi chưa được user đồng ý.
 4. Sửa một chỗ mỗi lần. Chạy test để chắc hành vi không đổi.
 5. Đo **sau** bằng đúng lệnh ở bước 2.
 6. Chênh lệch nằm trong dao động thì không được nói là nhanh hơn; hoàn tác nếu không đáng.
