@@ -13,9 +13,33 @@ npx @dongocquy/create-agent-rules
 | File/thư mục | Đã tồn tại? | Hành vi |
 |-------------|-------------|---------|
 | `AGENTS.md` | Không | Tạo mới |
-| `AGENTS.md` | Có | **Append** (không ghi đè nội dung có sẵn) |
-| `.agent_rules/` | Không | Tạo mới toàn bộ 3 file |
-| `.agent_rules/*.md` | Có | **Ghi đè** bằng phiên bản mới nhất |
+| `AGENTS.md` | Có, chưa cài bộ rule | **Append** vào cuối (giữ nguyên nội dung có sẵn) |
+| `AGENTS.md` | Có, đã cài bộ rule | **Bỏ qua** (chạy lại không nhân đôi) |
+| `.agent_rules/` | Không | Tạo mới toàn bộ |
+| `.agent_rules/<file>` | Có | **Ghi đè** bản mới nhất |
+
+Installer không xoá file nào.
+
+## Nâng cấp từ 1.x
+
+`2.0.0` bỏ các skill Superpowers, `PM_TASK_GUIDE.md` và `SSO_GUIDE.md`. Installer không xoá file cũ và không cập nhật phần `AGENTS.md` đã cài, nên làm tay:
+
+> **Nên xoá ngay `SSO_GUIDE.md` cũ:** code mẫu trong đó cho phép tạo phiên đăng nhập giả. Dự án đã làm theo cần rà lại endpoint tạo session.
+
+1. Commit hoặc sao lưu trước.
+2. Xoá file cũ:
+
+   ```bash
+   cd .agent_rules && rm -f PM_TASK_GUIDE.md SSO_GUIDE.md index.md \
+     brainstorming.md dispatching-parallel-agents.md executing-plans.md \
+     finishing-a-development-branch.md receiving-code-review.md \
+     requesting-code-review.md subagent-driven-development.md \
+     systematic-debugging.md test-driven-development.md using-git-worktrees.md \
+     verification-before-completion.md writing-plans.md writing-skills.md && cd ..
+   ```
+
+3. Trong `AGENTS.md`, xoá phần của bộ rule cũ: từ dòng `## Appended by create-agent-rules` đến hết. Nếu cả file do installer tạo và bạn chưa sửa gì, xoá cả file.
+4. Chạy lại `npx @dongocquy/create-agent-rules`.
 
 ## Có gì bên trong
 

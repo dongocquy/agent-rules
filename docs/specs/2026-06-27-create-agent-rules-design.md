@@ -1,6 +1,8 @@
 # Spec: `npx create-agent-rules` — Cài đặt agent-rules vào dự án
 
-> **Ngày:** 2026-06-27 · **Trạng thái:** Approved
+> **Ngày:** 2026-06-27 · **Trạng thái:** Superseded
+
+> **Superseded (2026-12-25):** tài liệu lịch sử của bản 1.x. Danh sách file và hành vi hiện tại: xem [README](../../README.md).
 
 ## 1. Mục tiêu
 
