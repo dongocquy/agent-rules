@@ -14,7 +14,7 @@ npx @dongocquy/create-agent-rules
 |-------------|-------------|---------|
 | `AGENTS.md` | Không | Tạo mới |
 | `AGENTS.md` | Có | **Append** (không ghi đè nội dung có sẵn) |
-| `.agent_rules/` | Không | Tạo mới toàn bộ 4 file |
+| `.agent_rules/` | Không | Tạo mới toàn bộ 3 file |
 | `.agent_rules/*.md` | Có | **Ghi đè** bằng phiên bản mới nhất |
 
 ## Có gì bên trong
@@ -24,11 +24,10 @@ Sau khi cài, dự án của bạn sẽ có:
 ```
 .
 ├── AGENTS.md              # Entry point — đọc trước khi làm gì
-└── .agent_rules/          # 4 file rule + guide
+└── .agent_rules/          # 3 file rule + guide
     ├── BASE_RULES.md      # Nguyên tắc lập trình + tiêu chuẩn kỹ thuật (14 section)
     ├── LLM_WIKI_GUIDE.md  # Xây dựng LLM Wiki theo pattern Karpathy
-    ├── DESIGN_MD_GUIDE.md # Mô tả visual identity cho agent (DESIGN.md)
-    └── PM_TASK_GUIDE.md   # Workflow PM qua MCP timeline
+    └── DESIGN_MD_GUIDE.md # Mô tả visual identity cho agent (DESIGN.md)
 ```
 
 ## Ghi nhận

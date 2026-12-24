@@ -22,9 +22,6 @@ Giao tiếp bằng **tiếng Việt**; thuật ngữ, lệnh, code, log, error m
 | [`BASE_RULES.md`](.agent_rules/BASE_RULES.md) | Trước mọi thay đổi code. Xem §0 để biết section nào áp dụng |
 | [`LLM_WIKI_GUIDE.md`](.agent_rules/LLM_WIKI_GUIDE.md) | Trước khi tạo, đọc, sửa `.llm_wiki/` (đọc lại mỗi phiên). Dự án chưa có wiki → §4 |
 | [`DESIGN_MD_GUIDE.md`](.agent_rules/DESIGN_MD_GUIDE.md) | Dự án có UI: tạo / dùng / review `DESIGN.md` |
-| [`PM_TASK_GUIDE.md`](.agent_rules/PM_TASK_GUIDE.md) | **Chỉ khi user yêu cầu** làm task PM / MCP timeline |
-
-**`PM_TASK_GUIDE.md` mặc định bỏ qua:** MUST NOT tự mở, preload, áp workflow PM hay gọi tool timeline chỉ vì file có trong repo. Không chắc → hỏi một câu.
 
 ## Gate luôn áp dụng (chi tiết trong `BASE_RULES`)
 

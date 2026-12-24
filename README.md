@@ -9,7 +9,6 @@
 | **BASE_RULES** | Nguyên tắc lập trình + chuẩn kỹ thuật bắt buộc, chia theo loại dự án: API, lỗi, log, bảo mật, DB, test, CI/CD, repo layout. Tham chiếu RFC, ISO, OWASP, 12-Factor, SemVer, Conventional Commits. |
 | **LLM Wiki Guide** | Hướng dẫn xây dựng kho tri thức `.llm_wiki/` cho agent — theo pattern của Andrej Karpathy. Tự động tích lũy kiến thức qua từng task. |
 | **DESIGN.md Guide** | Hướng dẫn tạo `DESIGN.md` — mô tả visual identity cho coding agent bằng YAML token + prose. Tích hợp CLI `@google/design.md`. |
-| **PM Task Guide** | Workflow làm task qua MCP timeline (clone repo → code → commit → update task). Chỉ dùng khi được yêu cầu. |
 
 ## Cài đặt
 
@@ -31,11 +30,10 @@ Hành vi:
 ```
 .
 ├── AGENTS.md              # Entry point — đọc trước khi làm gì
-├── .agent_rules/          # Rule + guide chi tiết (4 file)
+├── .agent_rules/          # Rule + guide chi tiết (3 file)
 │   ├── BASE_RULES.md      # Tiêu chuẩn kỹ thuật bắt buộc
 │   ├── LLM_WIKI_GUIDE.md  # Hướng dẫn xây dựng LLM Wiki
-│   ├── DESIGN_MD_GUIDE.md # Hướng dẫn tạo DESIGN.md
-│   └── PM_TASK_GUIDE.md   # Workflow PM (chỉ khi được yêu cầu)
+│   └── DESIGN_MD_GUIDE.md # Hướng dẫn tạo DESIGN.md
 ├── create-agent-rules/    # Package npx (publish lên npm)
 └── docs/specs/            # Spec tài liệu thiết kế
 ```
