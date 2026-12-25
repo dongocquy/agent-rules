@@ -6,6 +6,7 @@ description: Sửa bug, test fail hoặc hành vi sai theo root cause, kèm prop
 # Sửa lỗi
 
 Rule gốc: `.agent_rules/BASE_RULES.md`. Đọc `BASE_RULES §1.3` trước khi làm.
+Dự án chưa chạy `lgm-init` thì đọc bản đi kèm, tính từ thư mục skill này: `../lgm-init/assets/.agent_rules/BASE_RULES.md`.
 
 **Không có đối số:** nếu test hoặc build đang fail thì xử lý cái đó; không thì hỏi user lỗi nào. Không tự mở chiến dịch cả codebase.
 

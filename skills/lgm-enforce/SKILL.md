@@ -6,6 +6,7 @@ description: Biến rule dạng văn bản cho agent thành type, lint, test ho�
 # Cưỡng chế rule bằng máy
 
 Rule gốc: `.agent_rules/BASE_RULES.md`, `BASE_RULES §1.9`.
+Dự án chưa chạy `lgm-init` thì đọc bản đi kèm, tính từ thư mục skill này: `../lgm-init/assets/.agent_rules/BASE_RULES.md`.
 
 **Không có đối số:** chỉ kiểm kê và đề xuất, không sửa file nào, rồi hỏi user chọn.
 

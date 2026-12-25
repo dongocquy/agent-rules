@@ -6,6 +6,7 @@ description: Xoá mã chết, file, dependency hoặc tính năng một cách an
 # Xoá mã
 
 Rule gốc: `.agent_rules/BASE_RULES.md`, `BASE_RULES §1.5`.
+Dự án chưa chạy `lgm-init` thì đọc bản đi kèm, tính từ thư mục skill này: `../lgm-init/assets/.agent_rules/BASE_RULES.md`.
 
 **Không có đối số:** chỉ quét và liệt kê ứng viên kèm bằng chứng, **không xoá gì**, rồi hỏi user chọn.
 

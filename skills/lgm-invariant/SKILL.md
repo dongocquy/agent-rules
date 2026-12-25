@@ -6,6 +6,7 @@ description: Kiểm tra một bất biến bằng cách chứng minh hoặc đư
 # Bất biến
 
 Rule gốc: `.agent_rules/BASE_RULES.md`, `BASE_RULES §1.6`.
+Dự án chưa chạy `lgm-init` thì đọc bản đi kèm, tính từ thư mục skill này: `../lgm-init/assets/.agent_rules/BASE_RULES.md`.
 
 **Không có đối số:** hỏi user tính chất hoặc module cần kiểm. Không tự quét cả codebase.
 

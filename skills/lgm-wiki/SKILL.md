@@ -6,6 +6,7 @@ description: Đọc, tạo hoặc cập nhật kho tri thức .llm_wiki và nh�
 # LLM Wiki
 
 Đọc `.agent_rules/LLM_WIKI_GUIDE.md` trước, mỗi phiên.
+Dự án chưa chạy `lgm-init` thì đọc bản đi kèm, tính từ thư mục skill này: `../lgm-init/assets/.agent_rules/LLM_WIKI_GUIDE.md`.
 
 ## 1. Chọn việc
 

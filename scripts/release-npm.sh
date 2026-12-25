@@ -45,9 +45,11 @@ tar -tzf "$TARBALL"
 mkdir "$WORK/unpacked" "$WORK/project"
 tar -xzf "$TARBALL" -C "$WORK/unpacked"
 (cd "$WORK/project" && node "$WORK/unpacked/package/index.js" >/dev/null && node "$WORK/unpacked/package/index.js" >/dev/null)
-test -s "$WORK/project/.agent_rules/BASE_RULES.md"
 test -s "$WORK/project/.claude/skills/lgm-fix/SKILL.md"
 test -s "$WORK/project/.agents/skills/lgm-fix/SKILL.md"
+(cd "$WORK/project" && node .claude/skills/lgm-init/init.js --claude >/dev/null)
+test -s "$WORK/project/AGENTS.md"
+test -s "$WORK/project/.agent_rules/BASE_RULES.md"
 echo "ok: install"
 
 if [ "${DRY_RUN:-}" = 1 ]; then

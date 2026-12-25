@@ -6,6 +6,7 @@ description: Tối ưu hiệu năng có số đo trước và sau. Dùng khi use
 # Tối ưu hiệu năng
 
 Rule gốc: `.agent_rules/BASE_RULES.md`, `BASE_RULES §1.4`.
+Dự án chưa chạy `lgm-init` thì đọc bản đi kèm, tính từ thư mục skill này: `../lgm-init/assets/.agent_rules/BASE_RULES.md`.
 
 **Không có đối số:** hỏi user chậm ở đâu và đích cần đạt. Không tự mở chiến dịch cả codebase.
 

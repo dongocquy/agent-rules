@@ -4,9 +4,9 @@
 
 ## Tính năng
 
-### Rule luôn áp dụng
+### Rule cho dự án
 
-`AGENTS.md` và `.agent_rules/BASE_RULES.md` buộc agent làm việc theo chuẩn, không phụ thuộc ngôn ngữ hay framework:
+Sau khi chạy `lgm-init`, `AGENTS.md` và `.agent_rules/BASE_RULES.md` yêu cầu agent làm việc theo chuẩn, không phụ thuộc ngôn ngữ hay framework:
 
 - Nói "nhanh hơn" phải có số đo trước và sau.
 - Xoá mã phải có test và build chứng minh không hỏng; xoá cả tính năng thì hỏi trước.
@@ -22,6 +22,7 @@ Kèm chuẩn cho API, xử lý lỗi, log, bảo mật, dữ liệu, test, CI/CD
 
 | Skill | Dùng để |
 |-------|---------|
+| `lgm-init` | Tạo, cập nhật rule trong dự án |
 | `lgm-fix` | Sửa lỗi: tìm root cause, viết property test fail, sửa |
 | `lgm-perf` | Tối ưu hiệu năng với số đo trước và sau |
 | `lgm-delete` | Xoá mã, dependency an toàn, có test và build làm bằng chứng |
@@ -29,18 +30,37 @@ Kèm chuẩn cho API, xử lý lỗi, log, bảo mật, dữ liệu, test, CI/CD
 | `lgm-review` | Review diff theo checklist trước merge |
 | `lgm-wiki` | Đọc, đối chiếu và ghi tri thức dự án vào `.llm_wiki/`, kèm nhật ký hoạt động |
 | `lgm-enforce` | Biến rule dạng văn bản thành type, lint, test, hook |
+| `lgm-features` | Lập danh sách tính năng từ code, hoặc dò xem danh sách yêu cầu đã làm chưa |
 | `lgm-design` | Tạo và giữ đúng `DESIGN.md` cho giao diện |
 
 Bốn skill `lgm-fix`, `lgm-perf`, `lgm-delete`, `lgm-invariant` có thêm **chế độ cả codebase**, dành cho mục tiêu lớn: nhanh hơn 100x, xoá một nửa mã, biến mọi bug cũ thành property test, chứng minh hoặc bác bỏ các bất biến ngầm. Tiến độ ghi vào `docs/lgm/`.
 
 ## Cài đặt
 
-Chạy ở thư mục gốc của dự án (cần Node 14+):
+Chạy ở thư mục gốc của dự án (cần Node 14+). Lệnh này chỉ cài skill, không đụng `AGENTS.md`, `CLAUDE.md` hay file khác của bạn.
+
+Cả 3 agent:
 
 ```bash
-npx @dongocquy/create-agent-rules                        # cả 3 agent
-npx @dongocquy/create-agent-rules --agent claude         # chỉ Claude Code
-npx @dongocquy/create-agent-rules --agent cursor,codex   # chọn nhiều
+npx @dongocquy/create-agent-rules
+```
+
+Chỉ Claude Code:
+
+```bash
+npx @dongocquy/create-agent-rules --agent claude
+```
+
+Chỉ Cursor:
+
+```bash
+npx @dongocquy/create-agent-rules --agent cursor
+```
+
+Chỉ Codex:
+
+```bash
+npx @dongocquy/create-agent-rules --agent codex
 ```
 
 | Agent | Skill được cài vào | Gọi skill |
@@ -51,41 +71,89 @@ npx @dongocquy/create-agent-rules --agent cursor,codex   # chọn nhiều
 
 Cursor cũng đọc được `.claude/skills/`. Nếu thấy skill hiện hai lần, cài riêng một thư mục bằng `--agent`.
 
+## Bật rule cho dự án
+
+Muốn rule luôn áp dụng trong mọi phiên, gọi trong agent:
+
+```text
+/lgm-init
+```
+
+`lgm-init` tạo hoặc cập nhật:
+
+- `AGENTS.md`: chỉ quản lý phần nằm giữa hai dấu `@agent-rules`, nội dung khác của bạn giữ nguyên.
+- `CLAUDE.md`: thêm dòng `@AGENTS.md` khi dùng Claude Code.
+- `.agent_rules/`: bộ rule và guide, **ghi đè** bản mới. Đừng sửa trực tiếp.
+
+Không chạy `lgm-init` thì các skill vẫn dùng được, chúng đọc bộ rule đi kèm.
+
 ## Sử dụng
 
-Rule có hiệu lực ngay: agent đọc `AGENTS.md` rồi mở guide phù hợp. Skill thì gọi theo lệnh, hoặc agent tự chọn khi yêu cầu khớp mô tả.
+Gọi skill theo lệnh, hoặc để agent tự chọn khi yêu cầu khớp mô tả.
+
+Sửa lỗi:
 
 ```text
 /lgm-fix API /orders trả 500 khi giỏ hàng rỗng
-/lgm-perf trang danh sách tải chậm
-/lgm-invariant số dư tài khoản không bao giờ âm
-/lgm-review
+```
 
-# Cả codebase
+Tối ưu hiệu năng:
+
+```text
+/lgm-perf trang danh sách tải chậm
+```
+
+Kiểm tra bất biến:
+
+```text
+/lgm-invariant số dư tài khoản không bao giờ âm
+```
+
+Review trước merge:
+
+```text
+/lgm-review
+```
+
+Liệt kê tính năng từ code:
+
+```text
+/lgm-features
+```
+
+Dò danh sách yêu cầu:
+
+```text
+/lgm-features yeu-cau.xlsx
+```
+
+Tăng tốc cả codebase:
+
+```text
 /lgm-perf mục tiêu nhanh hơn 100x cho luồng import
+```
+
+Thu nhỏ codebase:
+
+```text
 /lgm-delete thu nhỏ một nửa codebase
+```
+
+Phủ test cho bug cũ:
+
+```text
 /lgm-fix phủ property test cho mọi bug đã sửa
+```
+
+Tìm bất biến ngầm:
+
+```text
 /lgm-invariant tìm mọi bất biến ngầm
 ```
 
-## Những gì được ghi vào dự án
+## Cập nhật
 
-```
-.
-├── AGENTS.md              # Điểm vào, các gate luôn áp dụng
-├── .agent_rules/
-│   ├── BASE_RULES.md      # Nguyên tắc lập trình và chuẩn kỹ thuật
-│   ├── LLM_WIKI_GUIDE.md  # Kho tri thức .llm_wiki/
-│   └── DESIGN_MD_GUIDE.md # Mô tả visual identity
-├── .claude/skills/lgm-*/  # Claude Code
-└── .agents/skills/lgm-*/  # Cursor, Codex
-```
-
-Chạy lại lệnh cài để cập nhật:
-
-- `AGENTS.md` đã có nội dung của bạn: bộ rule được **append**; đã cài rồi thì **bỏ qua**.
-- File trong `.agent_rules/` và skill `lgm-*`: **ghi đè** bản mới. Đừng sửa trực tiếp các file này.
-- File và skill khác của bạn không bị đụng tới. Installer không xoá file nào.
+Chạy lại lệnh cài để lấy skill mới, rồi gọi `/lgm-init` để cập nhật rule. Installer chỉ ghi đè các thư mục skill `lgm-*` và không xoá file nào.
 
 ## License
 

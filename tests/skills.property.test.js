@@ -9,7 +9,7 @@ const fc = require('fast-check');
 
 const root = path.join(__dirname, '..');
 const installer = path.join(root, 'create-agent-rules', 'index.js');
-const SKILLS = ['lgm-delete', 'lgm-design', 'lgm-enforce', 'lgm-fix', 'lgm-invariant', 'lgm-perf', 'lgm-review', 'lgm-wiki'];
+const SKILLS = ['lgm-delete', 'lgm-design', 'lgm-enforce', 'lgm-features', 'lgm-fix', 'lgm-init', 'lgm-invariant', 'lgm-perf', 'lgm-review', 'lgm-wiki'];
 const DIRS = { claude: '.claude/skills', cursor: '.agents/skills', codex: '.agents/skills' };
 const AGENTS = Object.keys(DIRS);
 
@@ -55,7 +55,7 @@ test('skills land only in the directories of the chosen agents', async () => {
           for (const base of new Set(Object.values(DIRS))) {
             for (const skill of SKILLS) {
               const file = path.join(base, skill, 'SKILL.md');
-              const source = path.join(root, 'skills', skill, 'SKILL.md');
+              const source = path.join(root, 'create-agent-rules', 'template', 'skills', skill, 'SKILL.md');
               assert.strictEqual(first[file], wanted.has(base) ? fs.readFileSync(source, 'utf8') : undefined, file);
             }
           }
@@ -90,7 +90,7 @@ test('every skill is well formed and only cites rules that exist', () => {
   const rules = fs.readFileSync(path.join(root, '.agent_rules', 'BASE_RULES.md'), 'utf8');
   for (const skill of SKILLS) {
     const text = fs.readFileSync(path.join(root, 'skills', skill, 'SKILL.md'), 'utf8');
-    const head = text.match(/^---\nname: (.+)\ndescription: (.+)\n---\n/);
+    const head = text.match(/^---\nname: (.+)\ndescription: (.+)\n(?:disable-model-invocation: true\n)?---\n/);
     assert.ok(head, `${skill}: frontmatter`);
     assert.strictEqual(head[1], skill);
     assert.ok(head[2].length <= 1024 && !head[2].includes(': '), `${skill}: description`);
@@ -117,5 +117,18 @@ test('every skill defines its no-argument behaviour and a report', () => {
     const text = fs.readFileSync(path.join(root, 'skills', skill, 'SKILL.md'), 'utf8');
     assert.match(text, /\*\*Không có đối số:\*\*|Không có thì xét lần lượt/, `${skill}: no-argument`);
     assert.match(text, /Báo cáo/, `${skill}: report`);
+  }
+});
+
+// Skills must work before lgm-init: each rule file they cite has a bundled copy.
+test('every cited rule file has a fallback inside lgm-init', () => {
+  const shipped = path.join(root, 'create-agent-rules', 'template', 'skills');
+  for (const skill of SKILLS.filter((s) => s !== 'lgm-init')) {
+    const text = fs.readFileSync(path.join(shipped, skill, 'SKILL.md'), 'utf8');
+    for (const [, file] of text.matchAll(/`\.agent_rules\/([A-Z_]+\.md)`/g)) {
+      const fallback = `../lgm-init/assets/.agent_rules/${file}`;
+      assert.ok(text.includes(`\`${fallback}\``), `${skill}: no fallback for ${file}`);
+      assert.ok(fs.existsSync(path.join(shipped, skill, fallback)), `${skill}: ${fallback}`);
+    }
   }
 });

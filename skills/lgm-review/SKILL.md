@@ -6,6 +6,7 @@ description: Rà thay đổi hiện tại theo checklist trước merge. Dùng k
 # Review trước merge
 
 Rule gốc: `.agent_rules/BASE_RULES.md`. Đọc `BASE_RULES §0` để biết section nào áp dụng, rồi `BASE_RULES §14`.
+Dự án chưa chạy `lgm-init` thì đọc bản đi kèm, tính từ thư mục skill này: `../lgm-init/assets/.agent_rules/BASE_RULES.md`.
 
 **Không có đối số:** review thay đổi của nhánh hiện tại.
 

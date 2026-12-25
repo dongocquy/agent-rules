@@ -23,7 +23,7 @@ Giao tiếp bằng **ngôn ngữ user đang dùng**; thuật ngữ, lệnh, code
 
 ## Skill
 
-`lgm-fix`, `lgm-perf`, `lgm-delete`, `lgm-invariant`, `lgm-review`, `lgm-wiki`, `lgm-design`, `lgm-enforce`: quy trình ngắn cho từng loại việc, trỏ về rule ở trên. Dùng khi yêu cầu khớp mô tả của skill.
+`lgm-fix`, `lgm-perf`, `lgm-delete`, `lgm-invariant`, `lgm-review`, `lgm-init` (tạo, cập nhật bộ rule này), `lgm-wiki`, `lgm-design`, `lgm-enforce`, `lgm-features`: quy trình ngắn cho từng loại việc, trỏ về rule ở trên. Dùng khi yêu cầu khớp mô tả của skill.
 
 ## Gate luôn áp dụng (chi tiết trong `BASE_RULES`)
 
