@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publish @dongocquy/create-agent-rules from this machine.
+# Publish @dongocquy/lgm-skills from this machine.
 # npm only: no GitHub Release, no git tag is created or pushed.
 #
 #   bash scripts/release-npm.sh 2.0.0                   # builds from tag v2.0.0
@@ -10,7 +10,7 @@ VERSION="${1:?usage: release-npm.sh <version, e.g. 2.0.0>}"
 VERSION="${VERSION#v}"
 REF="${REF:-v$VERSION}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PKG=@dongocquy/create-agent-rules
+PKG=@dongocquy/lgm-skills
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "bad version: $VERSION" >&2; exit 1; }
 
 # Build from a clean checkout of the ref, never from the working tree.
@@ -35,10 +35,10 @@ npm ci --silent --no-audit --no-fund
 npm test >"$WORK/test.log" 2>&1 || { cat "$WORK/test.log" >&2; exit 1; }
 echo "ok: tests"
 
-cd create-agent-rules
+cd lgm-skills
 npm version "$VERSION" --no-git-tag-version --allow-same-version >/dev/null
 npm pack --pack-destination "$WORK" >/dev/null
-TARBALL="$WORK/dongocquy-create-agent-rules-$VERSION.tgz"
+TARBALL="$WORK/dongocquy-lgm-skills-$VERSION.tgz"
 tar -tzf "$TARBALL"
 
 # The packed installer must work in an empty project, twice.

@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..');
-const template = path.join(root, 'create-agent-rules', 'template');
+const template = path.join(root, 'lgm-skills', 'template');
 const rules = fs.readdirSync(path.join(root, '.agent_rules')).sort();
 const assets = path.join(template, 'skills', 'lgm-init', 'assets');
 const walk = (dir, base = dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>

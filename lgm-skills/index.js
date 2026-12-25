@@ -9,7 +9,7 @@ const SKILL_DIRS = {
   cursor: path.join('.agents', 'skills'),
   codex: path.join('.agents', 'skills'),
 };
-const USAGE = 'Usage: create-agent-rules [--agent ' + Object.keys(SKILL_DIRS).join(',') + ']';
+const USAGE = 'Usage: lgm-skills [--agent ' + Object.keys(SKILL_DIRS).join(',') + '] [--global]';
 
 // Kiểm tra tham số trước khi ghi bất cứ file nào.
 function parseAgents(args) {
@@ -31,8 +31,11 @@ function parseAgents(args) {
   return agents;
 }
 
-const agents = parseAgents(process.argv.slice(2));
-const cwd = process.cwd();
+const args = process.argv.slice(2);
+const isGlobalFlag = (a) => a === '--global' || a === '-g';
+const global = args.some(isGlobalFlag);
+const agents = parseAgents(args.filter((a) => !isGlobalFlag(a)));
+const root = global ? require('os').homedir() : process.cwd();
 const srcSkills = path.join(__dirname, 'template', 'skills');
 
 // Chỉ ghi vào các thư mục lgm-* của bộ skill.
@@ -48,9 +51,9 @@ function copyDir(src, dest) {
 
 const skills = fs.readdirSync(srcSkills);
 for (const base of new Set(agents.map((a) => SKILL_DIRS[a]))) {
-  for (const skill of skills) copyDir(path.join(srcSkills, skill), path.join(cwd, base, skill));
-  console.log('✓ ' + base + '/ — ' + skills.length + ' skills installed');
+  for (const skill of skills) copyDir(path.join(srcSkills, skill), path.join(root, base, skill));
+  console.log('✓ ' + (global ? '~/' : '') + base + '/ — ' + skills.length + ' skills installed');
 }
 
 console.log('');
-console.log('Next: gọi lgm-init trong agent để tạo AGENTS.md và .agent_rules/.');
+console.log('Next: mở lại agent, rồi gọi lgm-init trong dự án để tạo AGENTS.md và .agent_rules/.');

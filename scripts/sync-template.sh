@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Rebuild create-agent-rules/template from the sources.
+# Rebuild lgm-skills/template from the sources.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-TEMPLATE=create-agent-rules/template
+TEMPLATE=lgm-skills/template
 ASSETS="$TEMPLATE/skills/lgm-init/assets"
 
 rm -rf "$TEMPLATE"

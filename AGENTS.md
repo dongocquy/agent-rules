@@ -1,6 +1,6 @@
 # TUYỆT ĐỐI, ĐẶC BIỆT tuân thủ nguyên tắc không thay đổi code ở trong image agent nousresearch/hermes-agent:latest
 
-# AGENTS.md — Entry point (agent-rules)
+# AGENTS.md — Entry point (lgm-skills)
 
 > Đọc file này trước, rồi mở đúng guide theo việc đang làm. Chi tiết nằm trong [`.agent_rules/`](.agent_rules/); file này chỉ điều hướng.
 

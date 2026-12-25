@@ -1,4 +1,4 @@
-# @dongocquy/create-agent-rules
+# @dongocquy/lgm-skills
 
 > Bộ quy tắc kỹ thuật và skill `lgm-*` cho AI coding agent: **Claude Code, Cursor, Codex**. Cài bằng một lệnh.
 
@@ -42,25 +42,25 @@ Chạy ở thư mục gốc của dự án (cần Node 14+). Lệnh này chỉ c
 Cả 3 agent:
 
 ```bash
-npx @dongocquy/create-agent-rules
+npx @dongocquy/lgm-skills
 ```
 
 Chỉ Claude Code:
 
 ```bash
-npx @dongocquy/create-agent-rules --agent claude
+npx @dongocquy/lgm-skills --agent claude
 ```
 
 Chỉ Cursor:
 
 ```bash
-npx @dongocquy/create-agent-rules --agent cursor
+npx @dongocquy/lgm-skills --agent cursor
 ```
 
 Chỉ Codex:
 
 ```bash
-npx @dongocquy/create-agent-rules --agent codex
+npx @dongocquy/lgm-skills --agent codex
 ```
 
 | Agent | Skill được cài vào | Gọi skill |
@@ -69,7 +69,27 @@ npx @dongocquy/create-agent-rules --agent codex
 | Cursor | `.agents/skills/` | `/lgm-fix` |
 | Codex | `.agents/skills/` | `$lgm-fix` |
 
+Cài xong thì **mở lại agent** để nhận skill mới.
+
 Cursor cũng đọc được `.claude/skills/`. Nếu thấy skill hiện hai lần, cài riêng một thư mục bằng `--agent`.
+
+### Cài global
+
+Cài một lần vào thư mục home, dự án nào cũng gọi được skill:
+
+```bash
+npx @dongocquy/lgm-skills --global
+```
+
+Chỉ cho một agent:
+
+```bash
+npx @dongocquy/lgm-skills --global --agent claude
+```
+
+Skill nằm ở `~/.claude/skills/` và `~/.agents/skills/`. `lgm-init` vẫn ghi rule vào dự án đang mở.
+
+Trước đây dùng `@dongocquy/create-agent-rules` thì chuyển sang gói này.
 
 ## Bật rule cho dự án
 
@@ -153,10 +173,10 @@ Tìm bất biến ngầm:
 
 ## Cập nhật
 
-Chạy lại lệnh cài để lấy skill mới, rồi gọi `/lgm-init` để cập nhật rule. Installer chỉ ghi đè các thư mục skill `lgm-*` và không xoá file nào.
+Chạy lại lệnh cài (đúng cờ đã dùng) để lấy skill mới, rồi gọi `/lgm-init` để cập nhật rule. Installer chỉ ghi đè các thư mục skill `lgm-*` và không xoá file nào.
 
 ## License
 
-MIT — [mã nguồn trên GitHub](https://github.com/dongocquy/agent-rules)
+MIT — [mã nguồn trên GitHub](https://github.com/dongocquy/lgm-skills)
 
 Tham khảo: [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) (Andrej Karpathy) và [design.md](https://github.com/google-labs-code/design.md) (Google Labs, Apache 2.0).

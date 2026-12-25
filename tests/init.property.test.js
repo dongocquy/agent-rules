@@ -8,7 +8,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const fc = require('fast-check');
 
-const skillDir = path.join(__dirname, '..', 'create-agent-rules', 'template', 'skills', 'lgm-init');
+const skillDir = path.join(__dirname, '..', 'lgm-skills', 'template', 'skills', 'lgm-init');
 const START = '<!-- @agent-rules:installed -->';
 const END = '<!-- @agent-rules:end -->';
 

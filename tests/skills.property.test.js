@@ -8,7 +8,7 @@ const { spawnSync } = require('node:child_process');
 const fc = require('fast-check');
 
 const root = path.join(__dirname, '..');
-const installer = path.join(root, 'create-agent-rules', 'index.js');
+const installer = path.join(root, 'lgm-skills', 'index.js');
 const SKILLS = ['lgm-delete', 'lgm-design', 'lgm-enforce', 'lgm-features', 'lgm-fix', 'lgm-init', 'lgm-invariant', 'lgm-perf', 'lgm-review', 'lgm-wiki'];
 const DIRS = { claude: '.claude/skills', cursor: '.agents/skills', codex: '.agents/skills' };
 const AGENTS = Object.keys(DIRS);
@@ -55,7 +55,7 @@ test('skills land only in the directories of the chosen agents', async () => {
           for (const base of new Set(Object.values(DIRS))) {
             for (const skill of SKILLS) {
               const file = path.join(base, skill, 'SKILL.md');
-              const source = path.join(root, 'create-agent-rules', 'template', 'skills', skill, 'SKILL.md');
+              const source = path.join(root, 'lgm-skills', 'template', 'skills', skill, 'SKILL.md');
               assert.strictEqual(first[file], wanted.has(base) ? fs.readFileSync(source, 'utf8') : undefined, file);
             }
           }
@@ -122,7 +122,7 @@ test('every skill defines its no-argument behaviour and a report', () => {
 
 // Skills must work before lgm-init: each rule file they cite has a bundled copy.
 test('every cited rule file has a fallback inside lgm-init', () => {
-  const shipped = path.join(root, 'create-agent-rules', 'template', 'skills');
+  const shipped = path.join(root, 'lgm-skills', 'template', 'skills');
   for (const skill of SKILLS.filter((s) => s !== 'lgm-init')) {
     const text = fs.readFileSync(path.join(shipped, skill, 'SKILL.md'), 'utf8');
     for (const [, file] of text.matchAll(/`\.agent_rules\/([A-Z_]+\.md)`/g)) {
@@ -131,4 +131,30 @@ test('every cited rule file has a fallback inside lgm-init', () => {
       assert.ok(fs.existsSync(path.join(shipped, skill, fallback)), `${skill}: ${fallback}`);
     }
   }
+});
+
+// --global writes to the home directory and leaves the current project alone.
+test('global install writes only under the home directory', async () => {
+  await fc.assert(
+    fc.asyncProperty(
+      fc.option(fc.subarray(AGENTS, { minLength: 1 }), { nil: undefined }),
+      fc.constantFrom('--global', '-g'),
+      fc.boolean(),
+      async (agents, flag, flagFirst) => {
+        inTempDir((project) => inTempDir((home) => {
+          const choice = agents ? ['--agent', agents.join(',')] : [];
+          const args = flagFirst ? [flag, ...choice] : [...choice, flag];
+          const env = { ...process.env, HOME: home, USERPROFILE: home };
+          const run = spawnSync(process.execPath, [installer, ...args], { cwd: project, env });
+          assert.strictEqual(run.status, 0);
+          assert.deepStrictEqual(fs.readdirSync(project), []);
+          const wanted = new Set((agents ?? AGENTS).map((a) => DIRS[a]));
+          for (const base of new Set(Object.values(DIRS))) {
+            assert.strictEqual(fs.existsSync(path.join(home, base, 'lgm-init', 'init.js')), wanted.has(base), base);
+          }
+        }));
+      },
+    ),
+    { numRuns: 12, examples: [[undefined, '--global', false]] },
+  );
 });

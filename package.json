@@ -1,5 +1,5 @@
 {
-  "name": "agent-rules-dev",
+  "name": "lgm-skills-dev",
   "private": true,
   "description": "Dev tooling: property tests for the installer and the shipped template",
   "scripts": {

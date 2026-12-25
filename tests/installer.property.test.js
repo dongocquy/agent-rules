@@ -7,7 +7,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const fc = require('fast-check');
 
-const installer = path.join(__dirname, '..', 'create-agent-rules', 'index.js');
+const installer = path.join(__dirname, '..', 'lgm-skills', 'index.js');
 
 // Property: installing only adds skills. Rule files are left to lgm-init.
 test('installer never touches project instruction files', async () => {
