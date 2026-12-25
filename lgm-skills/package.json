@@ -1,6 +1,6 @@
 {
   "name": "@dongocquy/lgm-skills",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "lgm-* engineering skills for Claude Code, Cursor and Codex; lgm-init adds the project rules",
   "bin": "./index.js",
   "files": [
